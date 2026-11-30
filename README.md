@@ -2,6 +2,13 @@
 
 Gerenciador pessoal de tarefas para Windows e Android.
 
+## Local obrigatório no Windows
+
+Extraia o projeto para `C:\TaskOne` ou outra pasta do disco local `C:`.
+O portal e a API TLS interrompem a inicialização se a pasta real do projeto
+estiver em outra unidade ou em um caminho de rede. Uma pasta como
+`C:\Users\SeuUsuario\Downloads\TaskOne` também atende ao requisito.
+
 ## Versão 0.1.0 em desenvolvimento
 
 Esta revisão contém a base da API e um endpoint de atividade do processo.

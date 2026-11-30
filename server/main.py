@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from server.api.health import router
+from server.startup import lifespan
 from server.web.router import router as portal_router
 
 VERSION = "0.1.0"
@@ -11,6 +12,7 @@ VERSION = "0.1.0"
 app = FastAPI(
     title="TaskOne",
     version=VERSION,
+    lifespan=lifespan,
     docs_url=None,
     redoc_url=None,
     openapi_url=None,

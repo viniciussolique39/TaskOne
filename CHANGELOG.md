@@ -9,3 +9,4 @@
 - Geração da identidade TLS local e validação explícita no cliente Python.
 - Portal responsivo com rotas próprias, tema e indicador de atividade da API.
 - Porta configurável para o portal local.
+- Valida o disco C: na inicialização do portal e da API TLS no Windows.
