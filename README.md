@@ -58,9 +58,9 @@ tela Cadastros. Os cadastros auxiliares são independentes nesta revisão.
 ## Serviço do Windows em desenvolvimento
 
 Use Python 3.12 instalado para todos os usuários, de modo que a conta LocalService
-consiga executar o interpretador. Na pasta `windows`, coloque o executável
-WinSW Windows x64 oficial da série 2.x com o nome `TaskOneService.exe`,
-ao lado de `TaskOneService.xml`. O binário externo não acompanha este ZIP.
+consiga executar o interpretador. O BAT baixa automaticamente o WinSW oficial v2.14.2 para a arquitetura do Windows,
+verifica o SHA-256 e coloca o executável em `windows/TaskOneService.exe`.
+A primeira instalação precisa de acesso ao GitHub e ao índice Python.
 
 Pare qualquer instância manual na porta 3030. No Explorador de Arquivos,
 dê duplo clique em `windows/Instalar.bat` e confirme a solicitação do Windows.

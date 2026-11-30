@@ -21,3 +21,4 @@
 - Adiciona configuração de IP e teste autenticado da API TLS em Ajustes.
 - Instalação e desinstalação por duplo clique com solicitação UAC.
 - Instalação na porta 3030 por padrão e atalho de navegador para uso diário.
+- Prepara automaticamente o WinSW oficial durante a instalação e valida o SHA-256.

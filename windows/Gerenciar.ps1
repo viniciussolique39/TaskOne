@@ -34,6 +34,45 @@ function Get-MachinePython {
     throw 'Instale Python 3.12 para todos os usuarios (opcao Install for all users).'
 }
 
+function Initialize-WinSW {
+    param([string]$Destination)
+
+    $architecture = $env:PROCESSOR_ARCHITEW6432
+    if (!$architecture) { $architecture = $env:PROCESSOR_ARCHITECTURE }
+    $assets = @{
+        AMD64 = @('WinSW-x64.exe', '77bc980a0ad882ada588d7682ad4281fcdf4a540e6dd599e35d3a28d1f622448')
+        ARM64 = @('WinSW-arm64.exe', '064557d9dc462d74b4e95cda12e0ceceb4be88a8d964723137b703433302a903')
+        x86 = @('WinSW-x86.exe', '819daf6145ce1fbc41c035476518b78ddd097c4556b19ec437abb5615f02e467')
+    }
+    if (!$assets.ContainsKey($architecture)) {
+        throw "Arquitetura do Windows nao reconhecida: $architecture."
+    }
+    $asset, $expectedHash = $assets[$architecture]
+    if (Test-Path -LiteralPath $Destination -PathType Leaf) {
+        if ((Get-FileHash -LiteralPath $Destination -Algorithm SHA256).Hash -ne $expectedHash) {
+            throw "O WinSW em $Destination nao corresponde a versao oficial esperada."
+        }
+        return
+    }
+
+    $url = "https://github.com/winsw/winsw/releases/download/v2.14.2/$asset"
+    $temporary = "$Destination.$([Guid]::NewGuid().ToString('N')).download"
+    try {
+        Write-Host "Baixando WinSW oficial v2.14.2 ($architecture)..."
+        Invoke-WebRequest -Uri $url -UseBasicParsing -OutFile $temporary -TimeoutSec 120
+        if ((Get-FileHash -LiteralPath $temporary -Algorithm SHA256).Hash -ne $expectedHash) {
+            throw 'O SHA-256 do arquivo baixado nao corresponde ao publicado pelo WinSW.'
+        }
+        Move-Item -LiteralPath $temporary -Destination $Destination
+    } catch {
+        throw "Falha ao preparar o WinSW. Verifique o acesso ao GitHub e tente novamente. $($_.Exception.Message)"
+    } finally {
+        if (Test-Path -LiteralPath $temporary) {
+            Remove-Item -LiteralPath $temporary
+        }
+    }
+}
+
 function Test-PortalPort {
     param([int]$PortNumber)
     $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $PortNumber)
@@ -103,9 +142,7 @@ try {
         exit 0
     }
 
-    if (!(Test-Path -LiteralPath $wrapper -PathType Leaf)) {
-        throw "WinSW ausente: coloque o executavel oficial em $wrapper. Veja o README."
-    }
+    Initialize-WinSW $wrapper
     if (!$service -or $service.Status -eq 'Stopped') {
         Test-PortalPort $Porta
     }
