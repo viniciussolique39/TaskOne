@@ -15,6 +15,37 @@ function Invoke-Checked {
     }
 }
 
+function Get-MachinePython {
+    $locations = @(
+        'HKLM:\SOFTWARE\Python\PythonCore\3.12\InstallPath',
+        'HKLM:\SOFTWARE\WOW6432Node\Python\PythonCore\3.12\InstallPath'
+    )
+    foreach ($location in $locations) {
+        $install = Get-Item -LiteralPath $location -ErrorAction SilentlyContinue
+        if ($install) {
+            $base = $install.GetValue('')
+            if ($base) {
+                $candidate = Join-Path $base 'python.exe'
+                if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+            }
+        }
+    }
+    throw 'Instale Python 3.12 para todos os usuarios (opcao Install for all users).'
+}
+
+function Test-PortalPort {
+    param([int]$PortNumber)
+    $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $PortNumber)
+    try {
+        $listener.ExclusiveAddressUse = $true
+        $listener.Start()
+    } catch {
+        throw "Nao foi possivel abrir 127.0.0.1:${PortNumber}. A porta pode estar em uso ou reservada pelo Windows. Tente -Porta 3030."
+    } finally {
+        $listener.Stop()
+    }
+}
+
 try {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
     $principal = [Security.Principal.WindowsPrincipal]::new($identity)
@@ -29,7 +60,8 @@ try {
     $service = Get-Service -Name TaskOne -ErrorAction SilentlyContinue
     if ($service) {
         $registered = Get-CimInstance Win32_Service -Filter "Name='TaskOne'"
-        if ($registered.PathName.Trim('"') -ine (Join-Path $PSScriptRoot 'TaskOneService.exe')) {
+        $expected = Join-Path $PSScriptRoot 'TaskOneService.exe'
+        if (!$registered -or $registered.PathName.Trim().Trim('"') -ine $expected) {
             throw 'A instalacao existente pertence a outra pasta. Use o BAT daquela pasta.'
         }
     }
@@ -41,31 +73,37 @@ try {
         Write-Host 'O servico TaskOne ja esta removido.'
         exit 0
     }
-    if (!(Test-Path -LiteralPath $wrapper -PathType Leaf)) {
-        throw 'Coloque o binario WinSW oficial em windows\TaskOneService.exe. Veja o README.'
-    }
 
     Set-Location -LiteralPath $root
     if ($Acao -eq 'Desinstalar') {
-        Invoke-Checked $python @('-m', 'scripts.backup')
+        $backupPython = if (Test-Path -LiteralPath $python -PathType Leaf) {
+            $python
+        } else {
+            Get-MachinePython
+        }
+        Invoke-Checked $backupPython @('-m', 'scripts.backup')
         if ($service.Status -ne 'Stopped') {
             Stop-Service -Name TaskOne
             $service.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(30))
         }
-        Invoke-Checked $wrapper @('uninstall')
-        if (Get-Service -Name TaskOne -ErrorAction SilentlyContinue) {
+        $service.Dispose()
+        Invoke-Checked 'sc.exe' @('delete', 'TaskOne')
+        if (Get-CimInstance Win32_Service -Filter "Name='TaskOne'") {
             throw 'O registro do servico ainda existe.'
         }
         Write-Host 'Servico removido. Os dados e a pasta do projeto foram preservados.'
         exit 0
     }
 
-    if (!$service -and (Get-NetTCPConnection -LocalPort $Porta -State Listen -ErrorAction SilentlyContinue)) {
-        throw "A porta $Porta esta ocupada. Use -Porta 3030 ou libere a porta."
+    if (!(Test-Path -LiteralPath $wrapper -PathType Leaf)) {
+        throw "WinSW ausente: coloque o executavel oficial em $wrapper. Veja o README."
     }
-    if (!(Test-Path -LiteralPath $python -PathType Leaf)) {
-        Invoke-Checked 'py' @('-3.12', '-m', 'venv', '.venv')
+    if (!$service -or $service.Status -eq 'Stopped') {
+        Test-PortalPort $Porta
     }
+    $basePython = Get-MachinePython
+    Invoke-Checked $basePython @('-m', 'venv', '.venv')
+    Invoke-Checked $python @('-m', 'pip', 'install', '-r', 'requirements.txt')
     if ($service) {
         Invoke-Checked $python @('-m', 'scripts.backup')
         if ($service.Status -ne 'Stopped') {
@@ -73,7 +111,7 @@ try {
             $service.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(30))
         }
     }
-    Invoke-Checked $python @('-m', 'pip', 'install', '-r', 'requirements.txt')
+    Test-PortalPort $Porta
 
     $data = Join-Path $env:ProgramData 'TaskOne'
     New-Item -ItemType Directory -Path (Join-Path $data 'logs') -Force | Out-Null

@@ -14,3 +14,5 @@
 - Cadastros persistentes, lixeira, auditoria e deduplicação de criação no SQLite.
 - Scripts de instalação e remoção do serviço Windows com WinSW externo.
 - Reproduz o layout de acesso do protótipo e conecta os formulários à conta local.
+- Detecta portas TCP reservadas, valida a instalação de Python para a conta do
+  serviço e permite desinstalação com o WinSW ausente.
