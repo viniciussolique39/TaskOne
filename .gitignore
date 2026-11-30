@@ -1,0 +1,86 @@
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Bancos de dados
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite*
+
+# Credenciais e configurações privadas
+secrets/
+credentials/
+/security/
+config/local/
+config/private/
+credentials.json
+secrets.json
+config.local.json
+tokens.json
+
+# Chaves criptográficas
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Assinatura Android
+*.jks
+*.keystore
+key.properties
+keystore.properties
+local.properties
+
+# Dados pessoais
+data/
+userdata/
+/attachments/
+uploads/
+backups/
+exports/
+
+# Logs
+logs/
+*.log
+audit.jsonl
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Cache Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Cobertura
+.coverage
+htmlcov/
+
+# Compilação
+build/
+dist/
+*.apk
+*.aab
+*.exe
+
+# IDEs
+.vscode/
+.idea/
+
+# Temporários
+*.tmp
+*.bak
+*.swp
+
+# Sistema operacional
+Thumbs.db
+Desktop.ini
+.DS_Store
