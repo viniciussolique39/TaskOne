@@ -1,0 +1,16 @@
+<service>
+  <id>TaskOne</id>
+  <name>TaskOne</name>
+  <description>Portal local do TaskOne</description>
+  <executable>%BASE%\..\.venv\Scripts\python.exe</executable>
+  <arguments>-m server.run portal --port 3000</arguments>
+  <workingdirectory>%BASE%\..</workingdirectory>
+  <startmode>Automatic</startmode>
+  <onfailure action="restart" delay="15 sec"/>
+  <onfailure action="none"/>
+  <logpath>%ProgramData%\TaskOne\logs</logpath>
+  <log mode="roll"/>
+  <serviceaccount>
+    <username>NT AUTHORITY\LocalService</username>
+  </serviceaccount>
+</service>
