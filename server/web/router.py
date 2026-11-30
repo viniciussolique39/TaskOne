@@ -9,17 +9,21 @@ router = APIRouter(include_in_schema=False)
 DIRECTORY = Path(__file__).parent
 PAGE = Template((DIRECTORY / "portal.html").read_text(encoding="utf-8"))
 VIEWS = {
-    "/": ("Hoje", "Planeje suas prioridades para o dia.", "Nenhuma tarefa para hoje"),
-    "/tarefas": ("Todas as tarefas", "Consulte suas tarefas.", "Nenhuma tarefa cadastrada"),
-    "/concluidas": ("Concluídas", "Consulte suas tarefas finalizadas.", "Nenhuma tarefa concluída"),
-    "/ajustes": ("Ajustes", "Personalize sua experiência no TaskOne.", ""),
+    "/": ("Hoje", "Planeje suas prioridades para o dia."),
+    "/tarefas": ("Todas as tarefas", "Cadastre e organize suas tarefas."),
+    "/concluidas": ("Concluídas", "Consulte suas tarefas finalizadas."),
+    "/cadastros": ("Cadastros", "Organize listas, projetos, categorias e etiquetas."),
+    "/lembretes": ("Lembretes", "Consulte datas e compromissos que você cadastrou."),
+    "/lixeira": ("Lixeira", "Restaure registros excluídos."),
+    "/historico": ("Histórico", "Consulte as operações registradas."),
+    "/ajustes": ("Ajustes", "Personalize sua experiência no TaskOne."),
 }
 
 
 def page(path: str) -> HTMLResponse:
-    title, description, empty = VIEWS[path]
+    title, description = VIEWS[path]
     links = []
-    for url, (label, _, _) in VIEWS.items():
+    for url, (label, _) in VIEWS.items():
         current = ' aria-current="page"' if url == path else ""
         links.append(f'<a href="{url}"{current}>{escape(label)}</a>')
 
@@ -35,12 +39,7 @@ def page(path: str) -> HTMLResponse:
           </select>
         </section>"""
     else:
-        panel = f"""
-        <section class="panel empty">
-          <img src="/portal/assets/taskone.svg" alt="" width="48" height="48">
-          <h2>{escape(empty)}</h2>
-          <p>O cadastro de tarefas será habilitado em uma próxima versão.</p>
-        </section>"""
+        panel = '<section class="panel" id="workspace" aria-label="Registros"></section>'
     return HTMLResponse(
         PAGE.substitute(
             title=escape(title),
@@ -69,3 +68,14 @@ def completed() -> HTMLResponse:
 @router.get("/ajustes")
 def settings() -> HTMLResponse:
     return page("/ajustes")
+
+
+def register(path: str) -> None:
+    def view() -> HTMLResponse:
+        return page(path)
+
+    router.add_api_route(path, view, methods=["GET"])
+
+
+for route in ("/cadastros", "/lembretes", "/lixeira", "/historico"):
+    register(route)

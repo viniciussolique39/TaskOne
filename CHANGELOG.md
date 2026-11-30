@@ -10,3 +10,6 @@
 - Portal responsivo com rotas próprias, tema e indicador de atividade da API.
 - Porta configurável para o portal local.
 - Valida o disco C: na inicialização do portal e da API TLS no Windows.
+- Primeiro acesso, login, chave de recuperação e sessões locais.
+- Cadastros persistentes, lixeira, auditoria e deduplicação de criação no SQLite.
+- Scripts de instalação e remoção do serviço Windows com WinSW externo.

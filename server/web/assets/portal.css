@@ -68,3 +68,26 @@ h2 { margin: 6px 0; font-size: 19px; }
   nav { display: flex; flex-wrap: wrap; }
   footer { display: none; }
 }
+
+[hidden] { display: none !important; }
+form { display: grid; gap: 12px; }
+form label, .actions label { display: grid; gap: 5px; }
+form label:has(input[type="checkbox"]) { display: flex; gap: 7px; }
+input:not([type="checkbox"]), textarea, select {
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+textarea { min-height: 82px; resize: vertical; }
+.auth { max-width: 500px; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.session { justify-content: flex-end; }
+button { border: 1px solid transparent; background: #2563eb; color: white; font: inherit; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+button.secondary { color: var(--text); background: var(--surface); border-color: var(--border); }
+button:disabled { opacity: .6; cursor: wait; }
+.record { padding: 12px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+dialog { max-width: min(500px, 95vw); width: 100%; padding: 20px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); color: var(--text); }
+dialog::backdrop { background: #0007; }

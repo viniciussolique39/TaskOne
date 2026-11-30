@@ -11,8 +11,8 @@ estiver em outra unidade ou em um caminho de rede. Uma pasta como
 
 ## Versão 0.1.0 em desenvolvimento
 
-Esta revisão contém a base da API e um endpoint de atividade do processo.
-O serviço Windows, o portal, o banco, o APK e a sincronização são etapas posteriores.
+Esta revisão inclui o portal local, primeiro acesso com login, cadastro de registros
+em SQLite, lixeira e histórico. O APK e a sincronização seguem em desenvolvimento.
 
 Com Python 3.12, instale as dependências e execute a API localmente.
 
@@ -47,7 +47,44 @@ uma etapa posterior.
 
 Use `python -m server.run portal --port 3030` e abra
 `http://127.0.0.1:3030/`. Sem a opção `--port`, o padrão permanece 3000.
-A prévia inclui navegação, acompanhamento da API e ajustes de tema. A camada
+O portal inclui navegação, acompanhamento da API e ajustes de tema. A camada
 visual desta revisão usa HTML, CSS e JavaScript locais servidos por routers
 FastAPI, pois NiceGUI não pôde ser instalado no ambiente de desenvolvimento.
-O cadastro e a persistência de tarefas, o login e o APK seguem pendentes.
+Na primeira abertura, crie a conta e guarde a chave de recuperação exibida.
+Cadastre tarefas e lembretes, além de listas, projetos, categorias e etiquetas na
+tela Cadastros. Os cadastros auxiliares são independentes nesta revisão.
+
+
+## Serviço do Windows em desenvolvimento
+
+Use Python 3.12 instalado para todos os usuários, de modo que a conta LocalService
+consiga executar o interpretador. Na pasta `windows`, coloque o executável
+WinSW Windows x64 oficial da série 2.x com o nome `TaskOneService.exe`,
+ao lado de `TaskOneService.xml`. O binário externo não acompanha este ZIP.
+
+Pare qualquer servidor iniciado manualmente nessa porta. No PowerShell aberto
+como administrador, a partir da raiz do projeto, execute:
+
+```powershell
+.\windows\Instalar.bat -Porta 3030
+```
+
+O instalador de desenvolvimento prepara um ambiente virtual e requer acesso ao
+índice Python para instalar dependências. Consulte o serviço TaskOne no
+`services.msc`. Para removê-lo:
+
+```powershell
+.\windows\Desinstalar.bat
+```
+
+O desinstalador cria uma cópia consistente do SQLite quando há banco, remove o
+registro do serviço e preserva o projeto e os dados. O backup desta revisão é um
+arquivo SQLite. Criptografia, restauração pela interface e distribuição sem
+dependências externas estão pendentes. A instalação e remoção precisam de
+homologação em Windows real.
+
+## Escopo pendente
+
+APK, pareamento, sincronização, notificações do sistema, relacionamentos entre
+cadastros, calendário, kanban, modo foco, recorrência, anexos, relatórios e
+exportações ainda não integram esta entrega.

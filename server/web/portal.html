@@ -7,6 +7,7 @@
   <link rel="icon" href="/portal/assets/taskone.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/portal/assets/portal.css">
   <script src="/portal/assets/portal.js" defer></script>
+  <script src="/portal/assets/workspace.js" defer></script>
 </head>
 <body>
   <aside>
@@ -25,7 +26,26 @@
       </div>
       <span class="status" id="status" role="status">Verificando API…</span>
     </header>
-    $panel
+    <section class="panel auth" id="auth" hidden>
+      <h2 id="auth-title">Entrar</h2>
+      <form id="auth-form">
+        <label id="name-row" hidden>Nome <input name="name" maxlength="100"></label>
+        <label>Usuário <input name="username" maxlength="60" autocomplete="username" required></label>
+        <label id="recovery-row" hidden>Chave de recuperação <input name="recovery" autocomplete="off"></label>
+        <label>Senha <input name="password" type="password" maxlength="256" required></label>
+        <label id="confirm-row" hidden>Confirme a senha <input name="confirmation" type="password" maxlength="256"></label>
+        <label><input type="checkbox" id="show-password"> Mostrar senha</label>
+        <label id="remember-row"><input type="checkbox" name="remember"> Manter conectado</label>
+        <div class="actions"><button id="submit-auth">Entrar</button>
+          <button type="button" class="secondary" id="recover">Recuperar senha</button></div>
+      </form>
+      <p id="auth-message" role="status"></p>
+    </section>
+    <div id="private-content" hidden>
+      <div class="actions session"><button class="secondary" id="logout">Sair</button></div>
+      <p id="notice" role="status"></p>
+      $panel
+    </div>
   </main>
 </body>
 </html>
