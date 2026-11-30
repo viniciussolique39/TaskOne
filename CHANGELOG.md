@@ -16,3 +16,6 @@
 - Reproduz o layout de acesso do protótipo e conecta os formulários à conta local.
 - Detecta portas TCP reservadas, valida a instalação de Python para a conta do
   serviço e permite desinstalação com o WinSW ausente.
+- Redesenha as oito telas internas conforme as referências do TaskOne, com busca,
+  filtros, contadores, ações rápidas e histórico em linha do tempo.
+- Adiciona configuração de IP e teste autenticado da API TLS em Ajustes.

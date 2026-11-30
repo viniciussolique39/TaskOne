@@ -9,6 +9,9 @@ router = APIRouter(include_in_schema=False)
 DIRECTORY = Path(__file__).parent
 PAGE = Template((DIRECTORY / "portal.html").read_text(encoding="utf-8"))
 LOGIN = (DIRECTORY / "login.html").read_text(encoding="utf-8")
+SETTINGS = (DIRECTORY / "settings.html").read_text(encoding="utf-8")
+WORKSPACE = '<section id="workspace" aria-label="Registros"></section>'
+ICONS = ("☼", "⊙", "✓", "▱", "♧", "♜", "◷", "⚙")
 VIEWS = {
     "/": ("Hoje", "Planeje suas prioridades para o dia."),
     "/tarefas": ("Todas as tarefas", "Cadastre e organize suas tarefas."),
@@ -24,23 +27,14 @@ VIEWS = {
 def page(path: str) -> HTMLResponse:
     title, description = VIEWS[path]
     links = []
-    for url, (label, _) in VIEWS.items():
+    for icon, (url, (label, _)) in zip(ICONS, VIEWS.items(), strict=True):
         current = ' aria-current="page"' if url == path else ""
-        links.append(f'<a href="{url}"{current}>{escape(label)}</a>')
+        links.append(
+            f'<a href="{url}"{current}><span aria-hidden="true" class="nav-icon">{icon}</span>'
+            f'<span>{escape(label)}</span><span class="nav-count" hidden></span></a>'
+        )
 
-    if path == "/ajustes":
-        panel = """
-        <section class="panel settings">
-          <h2>Aparência</h2>
-          <label for="theme">Tema do portal</label>
-          <select id="theme">
-            <option value="auto">Automático</option>
-            <option value="light">Claro</option>
-            <option value="dark">Escuro</option>
-          </select>
-        </section>"""
-    else:
-        panel = '<section class="panel" id="workspace" aria-label="Registros"></section>'
+    panel = SETTINGS if path == "/ajustes" else WORKSPACE
     return HTMLResponse(
         PAGE.substitute(
             title=escape(title),

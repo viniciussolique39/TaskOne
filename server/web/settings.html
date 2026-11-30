@@ -1,0 +1,37 @@
+<div class="settings-grid">
+  <section class="panel settings">
+    <h2>Aparência</h2>
+    <p>Selecione o tema visual do portal TaskOne.</p>
+    <div class="theme-options" aria-label="Tema do portal">
+      <button type="button" data-theme-choice="auto">Automático <small>Sistema</small></button>
+      <button type="button" data-theme-choice="light">Claro <small>Diurno</small></button>
+      <button type="button" data-theme-choice="dark">Escuro <small>Noturno</small></button>
+    </div>
+  </section>
+  <section class="panel settings">
+    <h2>Sessão &amp; Instância Local</h2>
+    <p>Detalhes da conta configurada no banco SQLite.</p>
+    <dl><div><dt>Conta ativa</dt><dd id="settings-account"></dd></div>
+      <div><dt>API local</dt><dd><code>/api/v1</code></dd></div>
+      <div><dt>Revisão</dt><dd><code>0.1.0</code></dd></div></dl>
+  </section>
+  <section class="panel settings">
+    <h2>Servidor e conexão</h2>
+    <p>Configure o IPv4 do computador que executa o TaskOne.</p>
+    <form id="server-settings">
+      <label>IP do servidor <input name="address" required maxlength="15" placeholder="192.168.1.50"></label>
+      <p>Porta TLS do APK <code>3443</code></p>
+      <div class="actions">
+        <button>Salvar IP</button>
+        <button type="button" class="secondary" id="test-connection">Testar conexão</button>
+      </div>
+      <p id="connection-result" role="status"></p>
+    </form>
+  </section>
+  <section class="panel settings">
+    <h2>Sincronização do APK</h2>
+    <p>A integração de sincronização ainda não está disponível nesta versão do APK.</p>
+    <dl><div><dt>Endereço para o APK</dt><dd id="mobile-endpoint">IP não configurado</dd></div>
+      <div><dt>Sincronização</dt><dd>Indisponível nesta versão</dd></div></dl>
+  </section>
+</div>

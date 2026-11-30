@@ -9,33 +9,42 @@
   <script src="/portal/assets/portal.js" defer></script>
   <link rel="stylesheet" href="/portal/assets/login.css">
   <script src="/portal/assets/workspace.js" defer></script>
+  <link rel="stylesheet" href="/portal/assets/dashboard.css">
+  <script src="/portal/assets/dashboard.js" defer></script>
   <script src="/portal/assets/login.js" defer></script>
 </head>
 <body>
   $login
   <div id="portal-shell" hidden>
-  <aside>
-    <a class="brand" href="/" aria-label="TaskOne, início">
-      <img src="/portal/assets/taskone.svg" alt="" width="34" height="34">
-      TaskOne
-    </a>
-    <nav aria-label="Menu principal">$navigation</nav>
-    <footer>Versão 0.1.0 · Desenvolvimento</footer>
-  </aside>
-  <main>
-    <header>
-      <div>
-        <h1>$title</h1>
-        <p>$description</p>
+    <aside class="sidebar">
+      <a class="brand" href="/">
+        <img src="/portal/assets/taskone.svg" alt="" width="46" height="46">
+        <span>TaskOne<small>Workspace Local</small></span>
+      </a>
+      <div class="profile">
+        <span id="profile-avatar" aria-hidden="true"></span>
+        <div><strong id="profile-name"></strong><span id="status" role="status">Verificando API…</span></div>
+        <button type="button" id="portal-theme" aria-label="Alternar tema" title="Alternar tema">☼</button>
       </div>
-      <span class="status" id="status" role="status">Verificando API…</span>
-    </header>
-    <div id="private-content" hidden>
-      <div class="actions session"><button class="secondary" id="logout">Sair</button></div>
-      <p id="notice" role="status"></p>
-      $panel
-    </div>
-  </main>
+      <nav aria-label="Menu principal">$navigation</nav>
+      <div class="sidebar-bottom">
+        <button class="secondary" id="logout"><span aria-hidden="true">↪</span> Sair</button>
+        <footer><span>Versão 0.1.0 · Desenvolvimento</span><code>SQLite</code></footer>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <div class="view-title"><h1>$title</h1><span id="view-counter" hidden></span></div>
+          <p>$description</p>
+        </div>
+        <div id="view-action"></div>
+      </header>
+      <div id="private-content" hidden>
+        <p id="notice" role="status"></p>
+        $panel
+      </div>
+    </main>
   </div>
 </body>
 </html>

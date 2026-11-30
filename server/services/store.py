@@ -33,6 +33,10 @@ CREATE TABLE IF NOT EXISTS items (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS items_listing ON items(kind, deleted_at, status, due);
+CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS create_operations (
     operation_id TEXT PRIMARY KEY,
     payload TEXT NOT NULL,

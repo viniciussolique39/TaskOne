@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from server.api import account, items
+from server.api import account, items, settings
 from server.api.health import router
 from server.startup import lifespan
 from server.web.router import router as portal_router
@@ -23,6 +23,7 @@ app = FastAPI(
 app.include_router(router, prefix="/api/v1")
 app.include_router(account.router, prefix="/api/v1")
 app.include_router(items.router, prefix="/api/v1")
+app.include_router(settings.router, prefix="/api/v1")
 app.include_router(portal_router)
 app.mount(
     "/portal/assets",

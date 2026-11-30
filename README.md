@@ -88,3 +88,12 @@ homologação em Windows real.
 APK, pareamento, sincronização, notificações do sistema, relacionamentos entre
 cadastros, calendário, kanban, modo foco, recorrência, anexos, relatórios e
 exportações ainda não integram esta entrega.
+
+## Ajustes de rede para o APK
+
+Em Ajustes, salve o IPv4 privado do computador. O teste de conexão valida a
+API TLS que estiver rodando nesse IP na porta 3443. Coloque o certificado
+público em `security/servidor.pem` dentro da pasta de dados do TaskOne, ou
+defina `TASKONE_LAN_CERTIFICATE` com o caminho absoluto desse certificado
+antes de subir o portal. O teste parte do computador servidor. A sincronização
+do APK permanece indisponível nesta revisão.

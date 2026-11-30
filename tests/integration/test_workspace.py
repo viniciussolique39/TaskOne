@@ -28,6 +28,17 @@ class WorkspaceTests(IsolatedAsyncioTestCase):
                 self.assertEqual(
                     (await client.post("account/login", json=login)).status_code, 200
                 )
+                profile = (await client.get("account/session")).json()
+                self.assertEqual(profile["name"], "Teste")
+                self.assertEqual((await client.put("settings/server", json={
+                    "address": "8.8.8.8",
+                })).status_code, 422)
+                self.assertEqual((await client.put("settings/server", json={
+                    "address": "192.168.1.50",
+                })).status_code, 200)
+                self.assertEqual((await client.get("settings/server")).json(), {
+                    "address": "192.168.1.50", "port": 3443,
+                })
                 form = {"title": "Primeira tarefa", "operation_id": str(uuid4())}
                 created = await client.post("items/tarefa", json=form)
                 self.assertEqual(created.status_code, 201, created.text)
@@ -36,6 +47,9 @@ class WorkspaceTests(IsolatedAsyncioTestCase):
                     repeated = await client.post("items/tarefa", json=form)
                     self.assertEqual(repeated.json(), item)
                 self.assertEqual(len((await client.get("items/tarefa")).json()), 1)
+                summary = (await client.get("items-summary?today=2026-11-30")).json()
+                self.assertEqual(summary["navigation"]["/tarefas"], 1)
+                self.assertEqual(summary["navigation"]["/"], 1)
                 resource = f"items/tarefa/{item['id']}"
                 update = {"title": "Editada", "status": "concluida", "version": 1}
                 changed = await client.put(resource, json=update)

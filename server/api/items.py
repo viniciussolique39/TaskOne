@@ -130,3 +130,36 @@ def history() -> list[dict]:
         return [dict(row) for row in db.execute(
             "SELECT * FROM events ORDER BY rowid DESC LIMIT 200"
         )]
+
+
+@router.get("/items-summary")
+def items_summary(today: date) -> dict:
+    kinds = ("tarefa", "lista", "projeto", "categoria", "etiqueta", "lembrete")
+    active = dict.fromkeys(kinds, 0)
+    deleted = dict.fromkeys(kinds, 0)
+    with transaction() as db:
+        for row in db.execute(
+            """SELECT kind, deleted_at IS NOT NULL AS removed, COUNT(*) AS total
+               FROM items GROUP BY kind, removed"""
+        ):
+            (deleted if row["removed"] else active)[row["kind"]] = row["total"]
+        completed = db.execute(
+            """SELECT COUNT(*) FROM items
+               WHERE kind='tarefa' AND deleted_at IS NULL AND status='concluida'"""
+        ).fetchone()[0]
+        due_today = db.execute(
+            """SELECT COUNT(*) FROM items WHERE kind='tarefa' AND deleted_at IS NULL
+               AND status!='arquivada' AND (due IS NULL OR due<=?)""",
+            (today.isoformat(),),
+        ).fetchone()[0]
+    return {
+        "active": active,
+        "deleted": deleted,
+        "navigation": {
+            "/": due_today,
+            "/tarefas": active["tarefa"],
+            "/concluidas": completed,
+            "/lembretes": active["lembrete"],
+            "/lixeira": sum(deleted.values()),
+        },
+    }

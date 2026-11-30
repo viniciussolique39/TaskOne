@@ -11,7 +11,6 @@ const statuses = {
   concluida: "Concluída", arquivada: "Arquivada",
 };
 let kind = path === "/cadastros" ? "lista" : path === "/lembretes" ? "lembrete" : "tarefa";
-let listingVersion = 0;
 
 async function api(route, method = "GET", body) {
   const response = await fetch("/api/v1" + route, {
@@ -141,72 +140,15 @@ function day() {
     .map(part => String(part).padStart(2, "0")).join("-");
 }
 
-async function render() {
-  if (!workspace) return;
-  const version = ++listingVersion;
-  const selectedKind = kind;
-  const history = path === "/historico";
-  const trash = path === "/lixeira";
-  const data = await api(history ? "/history" : "/items/" + selectedKind + (trash ? "?deleted=true" : ""));
-  if (version !== listingVersion) return;
-  workspace.replaceChildren();
-  if (history) {
-    const list = element("ul");
-    for (const row of data) {
-      const snapshot = JSON.parse(row.current ?? "null");
-      list.append(element("li", [row.created_at, row.action, snapshot?.title].filter(Boolean).join(" · ")));
-    }
-    workspace.append(data.length ? list : element("p", "Nenhuma operação registrada."));
-    return;
-  }
-  const controls = element("div");
-  controls.className = "actions";
-  if (path === "/cadastros" || trash) {
-    const options = path === "/cadastros" ? Object.fromEntries(
-      Object.entries(kinds).filter(([key]) => !["tarefa", "lembrete"].includes(key))
-    ) : kinds;
-    const category = field(controls, "Tipo de registro", select(options, kind), "kind");
-    category.onchange = async () => {
-      kind = category.value;
-      try {
-        await render();
-      } catch (error) {
-        notice.textContent = error.message;
-      }
-    };
-  }
-  if (!trash && path !== "/concluidas") controls.append(action("Novo registro", () => editor()));
-  workspace.append(controls);
-  const records = data.filter(record => {
-    if (path === "/concluidas") return record.status === "concluida";
-    if (path === "/") return record.status !== "arquivada" && (!record.due || record.due <= day());
-    return true;
-  });
-  if (!records.length) workspace.append(element("p", "Nenhum registro nesta tela."));
-  for (const record of records) {
-    const row = element("article");
-    row.className = "record";
-    row.append(element("h2", record.title), element("p", record.description));
-    row.append(element("p", [statuses[record.status], record.due].filter(Boolean).join(" · ")));
-    const buttons = element("div");
-    buttons.className = "actions";
-    if (trash) {
-      buttons.append(action("Restaurar", () => moveToTrash(record, false), true));
-    } else {
-      buttons.append(action("Editar", () => editor(record), true));
-      buttons.append(action("Mover para lixeira", () => moveToTrash(record, true), true));
-    }
-    row.append(buttons);
-    workspace.append(row);
-  }
-}
-
 async function openWorkspace() {
-  await api("/account/session");
+  const session = await api("/account/session");
+  showProfile(session);
+  updateThemeChoices();
   document.querySelector("#auth-screen").hidden = true;
   document.querySelector("#portal-shell").hidden = false;
   content.hidden = false;
   await render();
+  if (path === "/ajustes") await loadServerSettings();
 }
 
 document.querySelector("#logout").onclick = async () => {

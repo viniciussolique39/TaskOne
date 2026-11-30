@@ -113,5 +113,7 @@ def logout(response: Response, session: str = Depends(require_session)) -> dict:
 
 
 @router.get("/session", dependencies=[Depends(require_session)])
-def session() -> dict[str, bool]:
-    return {"authenticated": True}
+def session() -> dict[str, bool | str]:
+    with transaction() as db:
+        account = db.execute("SELECT name, username FROM account WHERE id=1").fetchone()
+    return {"authenticated": True, "name": account["name"], "username": account["username"]}
