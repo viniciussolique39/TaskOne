@@ -35,3 +35,12 @@ usuário. A chave `servidor.key` fica no computador. Em caso de mudança do IP o
 vencimento do certificado, gere uma nova identidade em um diretório novo e
 importe o novo certificado no cliente. O pareamento pelo APK será integrado em
 uma etapa posterior.
+
+## Interface web de desenvolvimento
+
+Use `python -m server.run portal --port 3030` e abra
+`http://127.0.0.1:3030/`. Sem a opção `--port`, o padrão permanece 3000.
+A prévia inclui navegação, acompanhamento da API e ajustes de tema. A camada
+visual desta revisão usa HTML, CSS e JavaScript locais servidos por routers
+FastAPI, pois NiceGUI não pôde ser instalado no ambiente de desenvolvimento.
+O cadastro e a persistência de tarefas, o login e o APK seguem pendentes.

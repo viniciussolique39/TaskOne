@@ -9,14 +9,16 @@ from shared.network import private_ipv4
 def main() -> None:
     parser = argparse.ArgumentParser(description="Executa os serviços locais do TaskOne.")
     modes = parser.add_subparsers(dest="mode", required=True)
-    modes.add_parser("portal", help="Executa a interface local na porta 3000.")
+    portal = modes.add_parser("portal", help="Executa a interface local.")
+    portal.add_argument("--port", type=int, default=3000, choices=range(1, 65536),
+                        metavar="PORTA")
     lan = modes.add_parser("lan", help="Executa a API TLS na porta 3443.")
     lan.add_argument("ip", help="IPv4 privado do servidor")
     lan.add_argument("identidade", type=Path, help="Diretório do certificado e da chave")
     args = parser.parse_args()
 
     if args.mode == "portal":
-        uvicorn.run("server.main:app", host="127.0.0.1", port=3000, proxy_headers=False)
+        uvicorn.run("server.main:app", host="127.0.0.1", port=args.port, proxy_headers=False)
         return
 
     try:

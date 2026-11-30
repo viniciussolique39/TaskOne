@@ -7,3 +7,5 @@
 - Regras iniciais de exclusão de arquivos privados e arquitetura documentada.
 - Aplicação ASGI separada para a API TLS na rede local.
 - Geração da identidade TLS local e validação explícita no cliente Python.
+- Portal responsivo com rotas próprias, tema e indicador de atividade da API.
+- Porta configurável para o portal local.
