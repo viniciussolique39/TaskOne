@@ -5,3 +5,5 @@
 - Base FastAPI com endpoint local de atividade.
 - Testes do contrato HTTP e fluxo de validação para Linux e Windows.
 - Regras iniciais de exclusão de arquivos privados e arquitetura documentada.
+- Aplicação ASGI separada para a API TLS na rede local.
+- Geração da identidade TLS local e validação explícita no cliente Python.
