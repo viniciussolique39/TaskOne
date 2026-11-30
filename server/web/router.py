@@ -8,6 +8,7 @@ from fastapi.responses import HTMLResponse
 router = APIRouter(include_in_schema=False)
 DIRECTORY = Path(__file__).parent
 PAGE = Template((DIRECTORY / "portal.html").read_text(encoding="utf-8"))
+LOGIN = (DIRECTORY / "login.html").read_text(encoding="utf-8")
 VIEWS = {
     "/": ("Hoje", "Planeje suas prioridades para o dia."),
     "/tarefas": ("Todas as tarefas", "Cadastre e organize suas tarefas."),
@@ -46,6 +47,7 @@ def page(path: str) -> HTMLResponse:
             description=escape(description),
             navigation="".join(links),
             panel=panel,
+            login=LOGIN,
         )
     )
 

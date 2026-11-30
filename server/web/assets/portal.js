@@ -17,16 +17,16 @@ if (themeSelect) {
   });
 }
 
-const status = document.querySelector("#status");
+const portalStatus = document.querySelector("#status");
 fetch("/api/v1/health", { cache: "no-store", signal: AbortSignal.timeout(5000) })
   .then(async response => {
     if (!response.ok || (await response.json()).status !== "ok") {
       throw new Error("API indisponível");
     }
-    status.textContent = "API conectada";
-    status.dataset.state = "online";
+    portalStatus.textContent = "API conectada";
+    portalStatus.dataset.state = "online";
   })
   .catch(() => {
-    status.textContent = "API indisponível";
-    status.dataset.state = "offline";
+    portalStatus.textContent = "API indisponível";
+    portalStatus.dataset.state = "offline";
   });

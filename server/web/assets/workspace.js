@@ -1,8 +1,5 @@
-const auth = document.querySelector("#auth");
-const form = document.querySelector("#auth-form");
 const content = document.querySelector("#private-content");
 const workspace = document.querySelector("#workspace");
-const message = document.querySelector("#auth-message");
 const notice = document.querySelector("#notice");
 const path = location.pathname;
 const kinds = {
@@ -14,7 +11,6 @@ const statuses = {
   concluida: "Concluída", arquivada: "Arquivada",
 };
 let kind = path === "/cadastros" ? "lista" : path === "/lembretes" ? "lembrete" : "tarefa";
-let mode = "login";
 let listingVersion = 0;
 
 async function api(route, method = "GET", body) {
@@ -28,60 +24,12 @@ async function api(route, method = "GET", body) {
   if (!response.ok) {
     if (response.status === 401 && !route.startsWith("/account/")) {
       content.hidden = true;
-      setMode("login");
+      showLogin("login");
     }
     throw new Error(typeof data.detail === "string" ? data.detail : "Confira os campos informados.");
   }
   return data;
 }
-
-function setMode(value) {
-  mode = value;
-  auth.hidden = false;
-  document.querySelector("#name-row").hidden = value !== "setup";
-  document.querySelector("#confirm-row").hidden = value === "login";
-  document.querySelector("#recovery-row").hidden = value !== "recover";
-  document.querySelector("#remember-row").hidden = value !== "login";
-  document.querySelector("#recover").hidden = value === "setup";
-  document.querySelector("#recover").textContent = value === "recover" ? "Voltar" : "Recuperar senha";
-  const label = {setup: "Criar conta", login: "Entrar", recover: "Redefinir senha"}[value];
-  document.querySelector("#auth-title").textContent = label;
-  document.querySelector("#submit-auth").textContent = label;
-}
-
-document.querySelector("#recover").onclick = () => {
-  message.textContent = "";
-  setMode(mode === "recover" ? "login" : "recover");
-};
-document.querySelector("#show-password").onchange = event => {
-  form.elements.password.type = event.target.checked ? "text" : "password";
-  form.elements.confirmation.type = form.elements.password.type;
-};
-form.onsubmit = async event => {
-  event.preventDefault();
-  const submit = document.querySelector("#submit-auth");
-  submit.disabled = true;
-  message.textContent = "";
-  const {username, name, password, confirmation, recovery} = Object.fromEntries(new FormData(form));
-  try {
-    if (mode !== "login" && password !== confirmation) throw new Error("As senhas precisam ser iguais.");
-    if (mode === "login") {
-      await api("/account/login", "POST", {username, password, remember: form.elements.remember.checked});
-      form.reset();
-      await openWorkspace();
-    } else {
-      const result = await api("/account/" + mode, "POST", {username, name, password, recovery});
-      form.reset();
-      form.elements.username.value = username;
-      setMode("login");
-      message.textContent = "Guarde sua chave de recuperação: " + result.recovery;
-    }
-  } catch (error) {
-    message.textContent = error.message;
-  } finally {
-    submit.disabled = false;
-  }
-};
 
 function element(tag, text) {
   const result = document.createElement(tag);
@@ -255,7 +203,8 @@ async function render() {
 
 async function openWorkspace() {
   await api("/account/session");
-  auth.hidden = true;
+  document.querySelector("#auth-screen").hidden = true;
+  document.querySelector("#portal-shell").hidden = false;
   content.hidden = false;
   await render();
 }
@@ -270,20 +219,3 @@ document.querySelector("#logout").onclick = async () => {
   }
 };
 
-(async () => {
-  try {
-    const state = await api("/account/state");
-    if (!state.configured) setMode("setup");
-    else {
-      try {
-        await openWorkspace();
-      } catch (error) {
-        setMode("login");
-        if (!error.message.includes("Entre")) message.textContent = error.message;
-      }
-    }
-  } catch (error) {
-    content.hidden = false;
-    notice.textContent = error.message;
-  }
-})();

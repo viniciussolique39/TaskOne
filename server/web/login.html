@@ -1,0 +1,245 @@
+  <div id="auth-screen" hidden>
+    <!-- Botão flutuante de tema na tela de Login -->
+    <div class="auth-theme">
+      <button type="button" title="Alternar tema claro/escuro">
+        <span id="auth-theme-icon" aria-hidden="true"></span>
+        <span id="auth-theme-label">Tema</span>
+      </button>
+    </div>
+
+    <!-- Painel Esquerdo: Identidade Visual e Apresentação (Desktop) -->
+    <div class="auth-identity">
+      <!-- Elementos decorativos sutis de fundo -->
+      <div class="auth-glow" aria-hidden="true"></div>
+      <div class="auth-glow" aria-hidden="true"></div>
+
+      <!-- Marca -->
+      <div class="auth-brand">
+        <div>
+          <svg  viewBox="0 0 48 48" fill="none">
+            <path d="m14 24 7 7 13-14" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <span>TaskOne</span>
+          <span>v0.1.0</span>
+        </div>
+      </div>
+
+      <!-- Mensagem Central -->
+      <div class="auth-presentation">
+        <div>
+          <span></span>
+          Portal Local &amp; Sincronização Privada
+        </div>
+        <h1>
+          Clareza e foco para organizar o seu dia.
+        </h1>
+        <p>
+          Gerencie tarefas, lembretes, projetos e etiquetas em um ambiente local rápido, seguro e livre de distrações.
+        </p>
+
+        <!-- Cartões de destaque visual -->
+        <div class="auth-highlights">
+          <div>
+            <div>100% Local</div>
+            <div>Seus dados armazenados com privacidade no SQLite.</div>
+          </div>
+          <div>
+            <div>Auditoria &amp; Lixeira</div>
+            <div>Histórico de operações e restauração de registros.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rodapé institucional -->
+      <div class="auth-footer">
+        <span>TaskOne · Gerenciador Pessoal</span>
+        <span>Versão 0.1.0 · Desenvolvimento</span>
+      </div>
+    </div>
+
+    <!-- Painel Direito: Formulário Gráfico de Autenticação -->
+    <div class="auth-side">
+      <div>
+        <!-- Cabeçalho Mobile da Marca -->
+        <div class="auth-mobile-brand">
+          <svg  viewBox="0 0 48 48">
+            <rect x="3" y="3" width="42" height="42" rx="12" fill="#2563eb"/>
+            <path d="m15 24 6 6 12-13" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>TaskOne</span>
+        </div>
+
+        <!-- Card Principal de Login -->
+        <div class="auth-card">
+          <!-- Abas de Navegação Rápida entre Modos -->
+          <div class="auth-tabs">
+            <button type="button" id="tab-login">
+              Entrar
+            </button>
+            <button type="button" id="tab-setup">
+              Criar conta
+            </button>
+            <button type="button" id="tab-recover">
+              Recuperar
+            </button>
+          </div>
+
+          <!-- Título e Subtítulo dinâmicos -->
+          <div class="auth-intro">
+            <div>
+              <h2 id="auth-heading">
+                Bem-vindo de volta
+              </h2>
+              <span>
+                <span></span>
+                <span id="auth-status">Verificando API…</span>
+              </span>
+            </div>
+            <p id="auth-subheading">
+              Acesse seu espaço de trabalho local do TaskOne.
+            </p>
+          </div>
+
+          <!-- Alerta / Banner de Chave de Recuperação Gerada -->
+          <div id="recovery-banner" class="hidden">
+            <div>
+              <span>Chave de recuperação gerada</span>
+              <button type="button">
+                Copiar chave
+              </button>
+            </div>
+            <p>Guarde esta chave em local seguro. Ela permite redefinir sua senha:</p>
+            <code id="generated-recovery-code"></code>
+          </div>
+
+          <!-- Mensagem de feedback -->
+          <div id="auth-feedback" role="status" class="hidden"></div>
+
+          <!-- Formulário -->
+          <form id="auth-form">
+            <!-- Campo Nome (apenas Primeiro Acesso / Setup) -->
+            <div id="field-name" class="hidden">
+              <label for="input-name">
+                Nome completo
+              </label>
+              <div>
+                <span>
+                  <svg  fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                  </svg>
+                </span>
+                <input id="input-name" name="name" type="text" maxlength="100" placeholder="Ex.: Ana Clara Souza"
+                   />
+              </div>
+            </div>
+
+            <!-- Campo Usuário -->
+            <div>
+              <label for="input-username">
+                Usuário
+              </label>
+              <div>
+                <span>
+                  <svg  fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
+                  </svg>
+                </span>
+                <input id="input-username" name="username" autocomplete="username" type="text" maxlength="60" required placeholder="seu.usuario"
+                   />
+              </div>
+            </div>
+
+            <!-- Campo Chave de Recuperação (apenas modo Recuperar) -->
+            <div id="field-recovery" class="hidden">
+              <label for="input-recovery">
+                Chave de recuperação
+              </label>
+              <div>
+                <span>
+                  <svg  fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/>
+                  </svg>
+                </span>
+                <input id="input-recovery" name="recovery" type="text" placeholder="Cole sua chave de recuperação"
+                   />
+              </div>
+            </div>
+
+            <!-- Campo Senha -->
+            <div>
+              <div>
+                <label id="label-password" for="input-password">
+                  Senha
+                </label>
+                <button type="button" id="link-forgot">
+                  Recuperar senha
+                </button>
+              </div>
+              <div>
+                <span>
+                  <svg  fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+                  </svg>
+                </span>
+                <input id="input-password" name="password" type="password" maxlength="256" required placeholder="••••••••••••"
+                   />
+                <button type="button" aria-label="Mostrar ou ocultar senha">
+                  <svg id="eye-icon"  fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Campo Confirmar Senha (Setup e Recuperar) -->
+            <div id="field-confirm" class="hidden">
+              <label for="input-confirm">
+                Confirme a senha
+              </label>
+              <div>
+                <span>
+                  <svg  fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                </span>
+                <input id="input-confirm" name="confirmation" type="password" maxlength="256" placeholder="Repita a senha"
+                   />
+              </div>
+            </div>
+
+            <!-- Opções: Mostrar senha & Manter conectado -->
+            <div class="auth-options">
+              <label id="row-remember">
+                <input id="input-remember" type="checkbox" checked  />
+                Manter conectado
+              </label>
+              <label>
+                <input id="chk-show-pass" type="checkbox"  />
+                Mostrar senha
+              </label>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="auth-submit">
+              <button type="submit" id="btn-auth-submit">
+                <span>Entrar</span>
+                <svg  fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+                </svg>
+              </button>
+
+              <button type="button" id="btn-auth-back"
+                class="hidden">
+                Voltar para o login
+              </button>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+

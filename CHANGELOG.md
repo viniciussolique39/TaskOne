@@ -13,3 +13,4 @@
 - Primeiro acesso, login, chave de recuperação e sessões locais.
 - Cadastros persistentes, lixeira, auditoria e deduplicação de criação no SQLite.
 - Scripts de instalação e remoção do serviço Windows com WinSW externo.
+- Reproduz o layout de acesso do protótipo e conecta os formulários à conta local.
