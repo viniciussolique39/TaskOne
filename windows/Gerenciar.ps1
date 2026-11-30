@@ -3,7 +3,8 @@ param(
     [ValidateSet('Instalar', 'Desinstalar')]
     [string]$Acao,
     [ValidateRange(1,65535)]
-    [int]$Porta = 3000
+    [int]$Porta = 3030,
+    [switch]$Elevado
 )
 $ErrorActionPreference = 'Stop'
 
@@ -50,13 +51,17 @@ try {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
     $principal = [Security.Principal.WindowsPrincipal]::new($identity)
     if (!$principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-        throw 'Abra o PowerShell como administrador e execute o BAT novamente.'
+        if ($Elevado) { throw 'O Windows nao concedeu acesso administrativo.' }
+        $parameters = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Acao {1} -Porta {2} -Elevado' -f $PSCommandPath, $Acao, $Porta
+        $elevated = Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -Verb RunAs -ArgumentList $parameters -Wait -PassThru
+        exit $elevated.ExitCode
     }
 
     $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
     if ([IO.Path]::GetPathRoot($root) -ine 'C:\') {
         throw 'Extraia a pasta TaskOne para o disco local C: antes de executar.'
     }
+    $shortcut = Join-Path $root 'TaskOne.url'
     $service = Get-Service -Name TaskOne -ErrorAction SilentlyContinue
     if ($service) {
         $registered = Get-CimInstance Win32_Service -Filter "Name='TaskOne'"
@@ -91,7 +96,10 @@ try {
         if (Get-CimInstance Win32_Service -Filter "Name='TaskOne'") {
             throw 'O registro do servico ainda existe.'
         }
-        Write-Host 'Servico removido. Os dados e a pasta do projeto foram preservados.'
+        if (Test-Path -LiteralPath $shortcut -PathType Leaf) {
+            Remove-Item -LiteralPath $shortcut
+        }
+        Write-Host 'Servico removido. Os dados e a pasta do projeto foram preservados.' 
         exit 0
     }
 
@@ -132,7 +140,11 @@ try {
             $health = Invoke-RestMethod -Uri "http://127.0.0.1:$Porta/api/v1/health" -TimeoutSec 2
             $portal = Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:$Porta/" -TimeoutSec 2
             if ($health.status -eq 'ok' -and $portal.StatusCode -eq 200) {
-                Write-Host "TaskOne iniciado em http://127.0.0.1:$Porta/"
+                Set-Content -LiteralPath $shortcut -Encoding ASCII -Value @(
+                    '[InternetShortcut]', "URL=http://127.0.0.1:$Porta/"
+                )
+                Write-Host "TaskOne iniciado em http://127.0.0.1:$Porta/."
+                Write-Host "Para abrir depois, clique duas vezes em $shortcut."
                 exit 0
             }
         } catch {
@@ -142,5 +154,6 @@ try {
     throw "Servico registrado, mas o portal nao respondeu. Confira $data\logs."
 } catch {
     Write-Error $_.Exception.Message -ErrorAction Continue
+    if ($Elevado) { $null = Read-Host 'Pressione Enter para fechar esta janela' }
     exit 1
 }

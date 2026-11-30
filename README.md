@@ -62,20 +62,15 @@ consiga executar o interpretador. Na pasta `windows`, coloque o executável
 WinSW Windows x64 oficial da série 2.x com o nome `TaskOneService.exe`,
 ao lado de `TaskOneService.xml`. O binário externo não acompanha este ZIP.
 
-Pare qualquer servidor iniciado manualmente nessa porta. No PowerShell aberto
-como administrador, a partir da raiz do projeto, execute:
+Pare qualquer instância manual na porta 3030. No Explorador de Arquivos,
+dê duplo clique em `windows/Instalar.bat` e confirme a solicitação do Windows.
+A instalação por duplo clique usa a porta 3030. O BAT abre o navegador após
+a verificação do serviço e cria o atalho `TaskOne.url` na pasta principal.
+Para abrir no dia a dia, use esse atalho ou `windows/Abrir.bat`.
 
-```powershell
-.\windows\Instalar.bat -Porta 3030
-```
-
-O instalador de desenvolvimento prepara um ambiente virtual e requer acesso ao
-índice Python para instalar dependências. Consulte o serviço TaskOne no
-`services.msc`. Para removê-lo:
-
-```powershell
-.\windows\Desinstalar.bat
-```
+O instalador de desenvolvimento prepara um ambiente virtual e precisa do índice
+Python para baixar dependências. Para remover o serviço, dê duplo clique em
+`windows/Desinstalar.bat` e confirme a solicitação do Windows.
 
 O desinstalador cria uma cópia consistente do SQLite quando há banco, remove o
 registro do serviço e preserva o projeto e os dados. O backup desta revisão é um

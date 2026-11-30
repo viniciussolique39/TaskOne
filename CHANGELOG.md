@@ -19,3 +19,5 @@
 - Redesenha as oito telas internas conforme as referências do TaskOne, com busca,
   filtros, contadores, ações rápidas e histórico em linha do tempo.
 - Adiciona configuração de IP e teste autenticado da API TLS em Ajustes.
+- Instalação e desinstalação por duplo clique com solicitação UAC.
+- Instalação na porta 3030 por padrão e atalho de navegador para uso diário.
