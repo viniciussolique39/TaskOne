@@ -1,0 +1,31 @@
+# Configuração de empacotamento do APK (usada por scripts/build_android.sh).
+[project]
+name = "taskone"
+version = "0.8.0"
+description = "TaskOne — tarefas offline-first"
+requires-python = ">=3.12"
+dependencies = [
+    "flet==1.1.4",
+    "httpx==0.29.0",
+    "cryptography==50.0.2",
+    "rapidfuzz==3.14.6",
+    "python-dateutil==4.0.0",
+    "zeroconf==0.154.0",
+]
+
+[tool.flet]
+org = "br.com.taskone"
+product = "TaskOne"
+company = "TaskOne"
+copyright = "Uso pessoal"
+
+[tool.flet.app]
+path = "."
+
+[tool.flet.android]
+# Permissões mínimas: rede local para sincronização e notificações.
+permission."android.permission.INTERNET" = true
+permission."android.permission.ACCESS_NETWORK_STATE" = true
+permission."android.permission.ACCESS_WIFI_STATE" = true
+permission."android.permission.CHANGE_WIFI_MULTICAST_STATE" = true
+permission."android.permission.POST_NOTIFICATIONS" = true

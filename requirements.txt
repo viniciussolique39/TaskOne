@@ -1,0 +1,25 @@
+# Servidor TaskOne (Windows) — versões fixadas e validadas nesta etapa.
+nicegui==3.19.0
+fastapi==0.165.0
+uvicorn==0.55.0
+starlette==1.10.0
+SQLAlchemy==2.0.58
+alembic==1.20.1
+pydantic==2.14.4
+argon2-cffi==25.1.0
+cryptography==50.0.2
+httpx==0.29.0
+rapidfuzz==3.14.6
+python-dateutil==4.0.0
+loguru==0.8.0
+psutil==7.2.2
+qrcode==8.2
+openpyxl==3.1.5
+reportlab==5.1.2
+icalendar==7.3.2
+zeroconf==0.154.0
+APScheduler==3.11.3
+# Somente Windows (agente de notificações e serviço)
+winotify==1.1.0; sys_platform == "win32"
+pystray==0.19.5; sys_platform == "win32"
+pywin32==311; sys_platform == "win32"

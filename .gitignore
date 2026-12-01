@@ -43,6 +43,9 @@ uploads/
 backups/
 exports/
 
+# Armazenamento local do NiceGUI (contém tokens de sessão)
+.nicegui/
+
 # Logs
 logs/
 *.log

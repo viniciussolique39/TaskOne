@@ -1,0 +1,8 @@
+-r requirements.txt
+pytest==9.2.0
+pytest-cov
+ruff==0.17.6
+mypy
+bandit
+pip-audit
+pre-commit

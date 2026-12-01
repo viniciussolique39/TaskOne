@@ -1,0 +1,28 @@
+<!--
+  Configuração do WinSW para o serviço TaskOne.
+  O executável WinSW é distribuído renomeado como TaskOneService.exe.
+-->
+<service>
+  <id>TaskOne</id>
+  <name>TaskOne</name>
+  <description>TaskOne — servidor local de tarefas (API e portal WEB na porta 3000).</description>
+  <executable>%BASE%\TaskOne.exe</executable>
+  <workingdirectory>%BASE%</workingdirectory>
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>false</delayedAutoStart>
+  <serviceaccount>
+    <username>NT AUTHORITY\LocalService</username>
+  </serviceaccount>
+  <env name="TASKONE_DATA_DIR" value="%ProgramData%\TaskOne" />
+  <env name="TASKONE_PORT" value="3000" />
+  <onfailure action="restart" delay="10 sec" />
+  <onfailure action="restart" delay="30 sec" />
+  <onfailure action="restart" delay="60 sec" />
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>20 sec</stoptimeout>
+  <log mode="roll-by-size">
+    <logpath>%ProgramData%\TaskOne\logs</logpath>
+    <sizeThreshold>5120</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+</service>
