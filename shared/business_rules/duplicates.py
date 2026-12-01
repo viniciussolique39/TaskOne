@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 from rapidfuzz import fuzz, utils
 
@@ -44,7 +44,9 @@ def find_similar(
     """
     matches: list[SimilarMatch] = []
     for item in candidates:
-        score = fuzz.token_sort_ratio(title, item.title, processor=utils.default_process)
+        score = fuzz.token_sort_ratio(
+            title, item.title, processor=utils.default_process
+        )
         if due_date and item.due_date:
             score += 5 if due_date == item.due_date else -15
         if due_time and item.due_time and due_time == item.due_time:

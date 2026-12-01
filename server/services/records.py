@@ -85,7 +85,9 @@ def serialize(obj: SyncMixin) -> dict[str, Any]:
     return {name: to_json_value(getattr(obj, name)) for name in fields}
 
 
-def get_or_404(session: Session, model: type[ModelT], record_id: str) -> ModelT:
+def get_or_404[ModelT: SyncMixin](
+    session: Session, model: type[ModelT], record_id: str
+) -> ModelT:
     obj = session.get(model, record_id)
     if obj is None:
         raise NotFoundError("Registro não encontrado.")
@@ -100,7 +102,7 @@ def _stamp(session: Session, obj: SyncMixin, actor: Actor, bump: bool = True) ->
     obj.updated_by_device_id = actor.device_id
 
 
-def create(
+def create[ModelT: SyncMixin](
     session: Session,
     actor: Actor,
     model: type[ModelT],
@@ -138,7 +140,7 @@ def create(
     return obj
 
 
-def modify(
+def modify[ModelT: SyncMixin](
     session: Session,
     actor: Actor,
     obj: ModelT,
@@ -171,7 +173,7 @@ def modify(
     return obj
 
 
-def soft_delete(
+def soft_delete[ModelT: SyncMixin](
     session: Session,
     actor: Actor,
     obj: ModelT,
@@ -199,7 +201,7 @@ def soft_delete(
     return obj
 
 
-def restore(
+def restore[ModelT: SyncMixin](
     session: Session,
     actor: Actor,
     obj: ModelT,

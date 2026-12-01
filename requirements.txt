@@ -1,5 +1,5 @@
 # Servidor TaskOne (Windows) — versões fixadas e validadas nesta etapa.
-nicegui==2.24.2
+nicegui==3.19.0
 fastapi==0.165.0
 uvicorn==0.55.0
 starlette==1.10.0

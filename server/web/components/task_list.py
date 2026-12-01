@@ -15,7 +15,11 @@ from server.web.components import kit
 from server.web.session import CurrentUser
 from shared.constants import PRIORITY_LABELS, TaskStatus
 
-PRIORITY_FLAG = {"urgent": "t1-flag-urgent", "high": "t1-flag-high", "medium": "t1-flag-medium"}
+PRIORITY_FLAG = {
+    "urgent": "t1-flag-urgent",
+    "high": "t1-flag-high",
+    "medium": "t1-flag-medium",
+}
 
 
 def _lookups(session: Any) -> tuple[dict[str, Project], dict[str, Category]]:
@@ -38,9 +42,7 @@ def task_rows(
     with session_scope() as session:
         projects, categories = _lookups(session)
         tags = task_service.tags_for_tasks(session, [t.id for t in tasks])
-        subtask_counts = {
-            t.id: _subtask_progress(session, t.id) for t in tasks
-        }
+        subtask_counts = {t.id: _subtask_progress(session, t.id) for t in tasks}
     with ui.element("div").classes("t1-card t1-task-list w-full t1-fade-in"):
         for task in tasks:
             _task_row(
@@ -100,7 +102,9 @@ def _task_row(
             "t1-check" + (" checked" if done else f" p-{task.priority}")
         )
         check.on("click.stop", toggle)
-        check.props(f'role=checkbox aria-checked={"true" if done else "false"} tabindex=0')
+        check.props(
+            f"role=checkbox aria-checked={'true' if done else 'false'} tabindex=0"
+        )
         with check:
             ui.icon("check")
         with ui.column().classes("gap-0 flex-1 min-w-0"):
@@ -125,7 +129,9 @@ def _task_row(
                     ui.separator()
                     ui.menu_item(
                         "Excluir",
-                        lambda: run(task_service.delete_task, "Tarefa movida para a lixeira"),
+                        lambda: run(
+                            task_service.delete_task, "Tarefa movida para a lixeira"
+                        ),
                     ).classes("text-red-600")
 
 

@@ -68,7 +68,9 @@ def constant_time_equals(left: str, right: str) -> bool:
 
 def new_recovery_key() -> str:
     groups = [
-        "".join(secrets.choice(_RECOVERY_ALPHABET) for _ in range(RECOVERY_KEY_GROUP_SIZE))
+        "".join(
+            secrets.choice(_RECOVERY_ALPHABET) for _ in range(RECOVERY_KEY_GROUP_SIZE)
+        )
         for _ in range(RECOVERY_KEY_GROUPS)
     ]
     return "-".join(groups)
@@ -79,7 +81,9 @@ def normalize_recovery_key(value: str) -> str:
 
 
 def new_pairing_code() -> str:
-    return "".join(secrets.choice(_RECOVERY_ALPHABET) for _ in range(PAIRING_CODE_LENGTH))
+    return "".join(
+        secrets.choice(_RECOVERY_ALPHABET) for _ in range(PAIRING_CODE_LENGTH)
+    )
 
 
 # --------------------------------------------------------------------------

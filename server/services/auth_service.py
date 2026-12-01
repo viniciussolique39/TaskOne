@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import NoReturn
 from datetime import timedelta
+from typing import NoReturn
 
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
@@ -18,7 +18,11 @@ from server.core.config import (
     REMEMBER_TTL_DAYS,
     SESSION_TTL_HOURS,
 )
-from server.core.exceptions import AccountLockedError, AuthenticationError, ValidationError
+from server.core.exceptions import (
+    AccountLockedError,
+    AuthenticationError,
+    ValidationError,
+)
 from server.models import AuthAttempt, Device, User, WebSession
 from server.models.base import utcnow
 from server.services import audit
@@ -61,10 +65,14 @@ def server_device(session: Session) -> Device:
 
 
 def web_actor(session: Session, user_id: str | None) -> Actor:
-    return Actor(user_id=user_id, device_id=server_device(session).id, origin=Origin.WEB)
+    return Actor(
+        user_id=user_id, device_id=server_device(session).id, origin=Origin.WEB
+    )
 
 
-def _validate_new_account(name: str, username: str, password: str, confirm: str) -> None:
+def _validate_new_account(
+    name: str, username: str, password: str, confirm: str
+) -> None:
     if not name.strip():
         raise ValidationError("Informe seu nome.")
     if len(name.strip()) > 80:
@@ -92,7 +100,9 @@ def setup_account(
         name=name.strip(),
         username=username.strip().lower(),
         password_hash=security.hash_password(password),
-        recovery_hash=security.hash_password(security.normalize_recovery_key(recovery_key)),
+        recovery_hash=security.hash_password(
+            security.normalize_recovery_key(recovery_key)
+        ),
     )
     session.add(user)
     session.flush()
@@ -161,7 +171,9 @@ def verify_credentials(
         minutes = max(1, int((user.locked_until - now).total_seconds() // 60) + 1)
         _fail(
             session,
-            AccountLockedError(f"Muitas tentativas. Tente novamente em {minutes} minuto(s)."),
+            AccountLockedError(
+                f"Muitas tentativas. Tente novamente em {minutes} minuto(s)."
+            ),
         )
     if not security.verify_password(user.password_hash, password):
         user.failed_attempts += 1
@@ -199,7 +211,11 @@ def login(
     user = verify_credentials(session, username, password, Origin.WEB, client)
     token = security.new_token()
     now = utcnow()
-    ttl = timedelta(days=REMEMBER_TTL_DAYS) if remember else timedelta(hours=SESSION_TTL_HOURS)
+    ttl = (
+        timedelta(days=REMEMBER_TTL_DAYS)
+        if remember
+        else timedelta(hours=SESSION_TTL_HOURS)
+    )
     session.add(
         WebSession(
             user_id=user.id,
@@ -235,7 +251,9 @@ def validate_session(session: Session, token: str | None) -> User | None:
         web_session.revoked_at = now
         return None
     if not web_session.remember:
-        idle_limit = web_session.last_activity_at + timedelta(minutes=INACTIVITY_LOCK_MINUTES)
+        idle_limit = web_session.last_activity_at + timedelta(
+            minutes=INACTIVITY_LOCK_MINUTES
+        )
         if idle_limit <= now:
             web_session.revoked_at = now
             return None
@@ -308,7 +326,9 @@ def recover_password(
     normalized = security.normalize_recovery_key(recovery_key)
     if user is None or not security.verify_password(user.recovery_hash, normalized):
         _register_attempt(session, username, False, "bad_recovery", Origin.WEB, None)
-        _fail(session, AuthenticationError("Usuário ou chave de recuperação inválidos."))
+        _fail(
+            session, AuthenticationError("Usuário ou chave de recuperação inválidos.")
+        )
     if new != confirm:
         raise ValidationError("A confirmação de senha não confere.")
     problem = security.validate_password_strength(new)
@@ -319,7 +339,9 @@ def recover_password(
 
     backup_service.wrap_with_recovery_key(new_key)
     user.password_hash = security.hash_password(new)
-    user.recovery_hash = security.hash_password(security.normalize_recovery_key(new_key))
+    user.recovery_hash = security.hash_password(
+        security.normalize_recovery_key(new_key)
+    )
     user.password_changed_at = utcnow()
     user.failed_attempts = 0
     user.locked_until = None

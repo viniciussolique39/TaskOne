@@ -51,14 +51,20 @@ def setup_page() -> None:
         username = ui.input("Nome de usuário").props("outlined").classes("w-full mt-3")
         password = _password("Senha").classes("mt-3")
         confirm = _password("Confirmar senha").classes("mt-3")
-        ui.label("Mínimo de 8 caracteres, combinando letras e números.").classes("t1-caption mt-2")
+        ui.label("Mínimo de 8 caracteres, combinando letras e números.").classes(
+            "t1-caption mt-2"
+        )
 
         def create() -> None:
             button.props("loading")
             try:
                 with session_scope() as session:
                     result = auth_service.setup_account(
-                        session, name.value, username.value, password.value, confirm.value
+                        session,
+                        name.value,
+                        username.value,
+                        password.value,
+                        confirm.value,
                     )
             except TaskOneError as exc:
                 kit.notify_error(str(exc))
@@ -73,9 +79,15 @@ def setup_page() -> None:
 def _show_recovery_key(card: ui.element, key: str) -> None:
     card.clear()
     with card:
-        with ui.element("div").classes("t1-logo t1-auth-logo").style("background: var(--t1-success)"):
+        with (
+            ui.element("div")
+            .classes("t1-logo t1-auth-logo")
+            .style("background: var(--t1-success)")
+        ):
             ui.icon("key")
-        ui.label("Guarde sua chave de recuperação").classes("t1-title text-center w-full")
+        ui.label("Guarde sua chave de recuperação").classes(
+            "t1-title text-center w-full"
+        )
         ui.label(
             "Ela é a única forma de redefinir sua senha sem perder dados. "
             "Anote em local seguro — ela não será exibida novamente."
@@ -99,12 +111,24 @@ def login_page(request: Request) -> None:
         card = ui.element("div").classes("t1-card t1-auth-card t1-fade-in")
     with card:
         _brand(APP_SLOGAN)
-        username = ui.input("Usuário").props("outlined autofocus autocomplete=username").classes("w-full")
-        password = _password("Senha").classes("mt-3").props("autocomplete=current-password")
+        username = (
+            ui.input("Usuário")
+            .props("outlined autofocus autocomplete=username")
+            .classes("w-full")
+        )
+        password = (
+            _password("Senha").classes("mt-3").props("autocomplete=current-password")
+        )
         with ui.row().classes("w-full items-center justify-between mt-2"):
             remember = ui.checkbox("Manter conectado").props("dense")
-            ui.link("Esqueci a senha", "/recuperar-senha").classes("text-[13px] text-primary no-underline")
-        error = ui.label("").classes("text-[13px] mt-3 w-full text-center").style("color: var(--t1-danger)")
+            ui.link("Esqueci a senha", "/recuperar-senha").classes(
+                "text-[13px] text-primary no-underline"
+            )
+        error = (
+            ui.label("")
+            .classes("text-[13px] mt-3 w-full text-center")
+            .style("color: var(--t1-danger)")
+        )
         client = request.client.host if request.client else None
 
         def submit() -> None:
@@ -115,7 +139,11 @@ def login_page(request: Request) -> None:
             try:
                 with session_scope() as session:
                     result = auth_service.login(
-                        session, username.value or "", password.value or "", bool(remember.value), client
+                        session,
+                        username.value or "",
+                        password.value or "",
+                        bool(remember.value),
+                        client,
                     )
             except TaskOneError as exc:
                 error.text = str(exc)
@@ -138,7 +166,11 @@ def recover_page() -> None:
     with card:
         _brand("Recupere o acesso com sua chave.")
         username = ui.input("Usuário").props("outlined").classes("w-full")
-        key = ui.input("Chave de recuperação").props("outlined").classes("w-full mt-3 t1-mono")
+        key = (
+            ui.input("Chave de recuperação")
+            .props("outlined")
+            .classes("w-full mt-3 t1-mono")
+        )
         password = _password("Nova senha").classes("mt-3")
         confirm = _password("Confirmar nova senha").classes("mt-3")
 
@@ -146,7 +178,11 @@ def recover_page() -> None:
             try:
                 with session_scope() as session:
                     new_key = auth_service.recover_password(
-                        session, username.value or "", key.value or "", password.value or "", confirm.value or ""
+                        session,
+                        username.value or "",
+                        key.value or "",
+                        password.value or "",
+                        confirm.value or "",
                     )
             except TaskOneError as exc:
                 kit.notify_error(str(exc))
@@ -155,5 +191,7 @@ def recover_page() -> None:
             _show_recovery_key(card, new_key)
 
         kit.primary_button("Redefinir senha", submit).classes("w-full mt-5 h-11")
-        ui.link("Voltar ao login", "/login").classes("block text-center w-full mt-4 text-[13px] no-underline")
+        ui.link("Voltar ao login", "/login").classes(
+            "block text-center w-full mt-4 text-[13px] no-underline"
+        )
         _footer()

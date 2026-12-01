@@ -37,11 +37,15 @@ class FakeDevice:
         self.secret = crypto.b64d(data["device_secret"])
 
     def call(self, path: str, payload: dict[str, Any], envelope: dict | None = None):  # noqa: ANN201
-        sealed = envelope or crypto.seal_sync_request(self.secret, self.device_id, "POST", path, payload)
+        sealed = envelope or crypto.seal_sync_request(
+            self.secret, self.device_id, "POST", path, payload
+        )
         response = self.client.post(path, json=sealed)
         if response.status_code != 200:
             return response.status_code, response.json()
-        return 200, crypto.open_sync_response(self.secret, sealed["nonce"], response.json())
+        return 200, crypto.open_sync_response(
+            self.secret, sealed["nonce"], response.json()
+        )
 
     def push(self, operations: list[dict[str, Any]]):  # noqa: ANN201
         return self.call("/api/sync/push", {"operations": operations})
@@ -50,7 +54,13 @@ class FakeDevice:
         return self.call("/api/sync/pull", {"since": since})
 
 
-def upsert(entity: str, record_id: str, changes: dict, base: dict | None = None, op_id: str | None = None) -> dict:
+def upsert(
+    entity: str,
+    record_id: str,
+    changes: dict,
+    base: dict | None = None,
+    op_id: str | None = None,
+) -> dict:
     return {
         "op_id": op_id or str(uuid.uuid4()),
         "entity": entity,

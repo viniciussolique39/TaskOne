@@ -25,7 +25,11 @@ def _count(model) -> int:
 
 def test_same_operation_sent_100_times(device):
     record_id = str(uuid.uuid4())
-    op = upsert("tasks", record_id, {"title": "Offline", "priority": "medium", "status": "pending"})
+    op = upsert(
+        "tasks",
+        record_id,
+        {"title": "Offline", "priority": "medium", "status": "pending"},
+    )
     for _ in range(100):
         status, body = device.push([op])
         assert status == 200
@@ -41,15 +45,27 @@ def test_same_operation_sent_100_times(device):
 def test_create_with_same_uuid_different_ops_never_duplicates(device):
     record_id = str(uuid.uuid4())
     for _ in range(5):
-        device.push([upsert("tasks", record_id, {"title": "Mesma", "status": "pending"})])
+        device.push(
+            [upsert("tasks", record_id, {"title": "Mesma", "status": "pending"})]
+        )
     assert _count(Task) == 1
 
 
 def test_field_level_merge_and_conflict(device, actor):
     record_id = str(uuid.uuid4())
-    device.push([upsert("tasks", record_id, {"title": "Base", "priority": "low", "status": "pending"})])
+    device.push(
+        [
+            upsert(
+                "tasks",
+                record_id,
+                {"title": "Base", "priority": "low", "status": "pending"},
+            )
+        ]
+    )
     with session_scope() as session:
-        task_service.update_task(session, actor, record_id, {"priority": "high", "title": "Servidor"})
+        task_service.update_task(
+            session, actor, record_id, {"priority": "high", "title": "Servidor"}
+        )
     # Celular altera campo independente (description) e um conflitante (title).
     status, body = device.push(
         [
@@ -78,14 +94,24 @@ def test_field_level_merge_and_conflict(device, actor):
 def test_offline_delete_and_no_resurrection(device, actor):
     record_id = str(uuid.uuid4())
     device.push([upsert("tasks", record_id, {"title": "Apagar", "status": "pending"})])
-    delete_op = {"op_id": str(uuid.uuid4()), "entity": "tasks", "record_id": record_id, "type": "delete"}
+    delete_op = {
+        "op_id": str(uuid.uuid4()),
+        "entity": "tasks",
+        "record_id": record_id,
+        "type": "delete",
+    }
     device.push([delete_op])
     device.push([delete_op])
     # Cópia antiga envia atualização: não deve restaurar o registro.
     device.push([upsert("tasks", record_id, {"notes": "velho"}, base={"notes": None})])
     with session_scope() as session:
         assert session.get(Task, record_id).deleted_at is not None
-    restore = {"op_id": str(uuid.uuid4()), "entity": "tasks", "record_id": record_id, "type": "restore"}
+    restore = {
+        "op_id": str(uuid.uuid4()),
+        "entity": "tasks",
+        "record_id": record_id,
+        "type": "restore",
+    }
     device.push([restore])
     with session_scope() as session:
         task = session.get(Task, record_id)
@@ -107,7 +133,9 @@ def test_pull_incremental(device, actor):
 def test_replay_is_rejected(device):
     from shared.protocol import crypto
 
-    envelope = crypto.seal_sync_request(device.secret, device.device_id, "POST", "/api/sync/pull", {"since": 0})
+    envelope = crypto.seal_sync_request(
+        device.secret, device.device_id, "POST", "/api/sync/pull", {"since": 0}
+    )
     assert device.call("/api/sync/pull", {}, envelope)[0] == 200
     assert device.call("/api/sync/pull", {}, envelope)[0] == 401
 
@@ -115,10 +143,14 @@ def test_replay_is_rejected(device):
 def test_tampered_request_rejected(device):
     from shared.protocol import crypto
 
-    envelope = crypto.seal_sync_request(device.secret, device.device_id, "POST", "/api/sync/pull", {"since": 0})
+    envelope = crypto.seal_sync_request(
+        device.secret, device.device_id, "POST", "/api/sync/pull", {"since": 0}
+    )
     # Reaproveitar envelope de pull em outra rota invalida a autenticação (AAD).
     assert device.call("/api/sync/push", {}, envelope)[0] == 401
-    envelope = crypto.seal_sync_request(device.secret, device.device_id, "POST", "/api/sync/pull", {"since": 0})
+    envelope = crypto.seal_sync_request(
+        device.secret, device.device_id, "POST", "/api/sync/pull", {"since": 0}
+    )
     envelope["ciphertext"] = envelope["ciphertext"][:-4] + "AAAA"
     assert device.call("/api/sync/pull", {}, envelope)[0] == 401
 
@@ -150,5 +182,7 @@ def test_pairing_with_wrong_code_fails(actor):
     client = TestClient(create_api_app())
     info = client.get("/api/server-info").json()
     pairing = crypto.PairingClient(crypto.b64d(info["public_key"]), "ERRADO00")
-    envelope = pairing.seal_request({"username": "teste", "password": "x", "protocol": 1})
+    envelope = pairing.seal_request(
+        {"username": "teste", "password": "x", "protocol": 1}
+    )
     assert client.post("/api/pairing", json=envelope).status_code == 401

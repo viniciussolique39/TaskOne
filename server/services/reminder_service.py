@@ -24,7 +24,9 @@ def list_reminders(session: Session, include_done: bool = False) -> list[Reminde
 
 
 def reminders_for_task(session: Session, task_id: str) -> list[Reminder]:
-    query = select(Reminder).where(Reminder.task_id == task_id, Reminder.deleted_at.is_(None))
+    query = select(Reminder).where(
+        Reminder.task_id == task_id, Reminder.deleted_at.is_(None)
+    )
     return list(session.scalars(query.order_by(Reminder.remind_at)))
 
 
@@ -84,7 +86,9 @@ def snooze(session: Session, actor: Actor, reminder_id: str, minutes: int) -> Re
 
 def dismiss(session: Session, actor: Actor, reminder_id: str) -> Reminder:
     reminder = records.get_or_404(session, Reminder, reminder_id)
-    return records.modify(session, actor, reminder, {"dismissed_at": utcnow()}, summary=reminder.title)
+    return records.modify(
+        session, actor, reminder, {"dismissed_at": utcnow()}, summary=reminder.title
+    )
 
 
 def delete_reminder(session: Session, actor: Actor, reminder_id: str) -> None:

@@ -26,7 +26,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from server.core.exceptions import TaskOneError, ValidationError
-from server.models import SYNC_MODELS, Device, SyncCheckpoint, SyncConflict, SyncOperation
+from server.models import (
+    SYNC_MODELS,
+    Device,
+    SyncCheckpoint,
+    SyncConflict,
+    SyncOperation,
+)
 from server.models.base import SyncMixin, utcnow
 from server.services import audit, records, validators
 from server.services.context import Actor
@@ -40,7 +46,6 @@ from shared.protocol.sync import (
     PUSH_MAX_OPERATIONS,
     RESULT_APPLIED,
     RESULT_CONFLICT,
-    RESULT_DUPLICATE,
     RESULT_REJECTED,
     SYNC_FIELDS,
     VALID_OPS,
@@ -85,11 +90,18 @@ def parse_operation(raw: dict[str, Any]) -> IncomingOperation:
     unknown = (set(changes) | set(base)) - allowed
     if unknown:
         raise ValidationError(f"Campos não permitidos: {', '.join(sorted(unknown))}")
-    return IncomingOperation(str(op_id), str(entity), str(record_id), str(op_type), base, changes)
+    return IncomingOperation(
+        str(op_id), str(entity), str(record_id), str(op_type), base, changes
+    )
 
 
-def _validate_values(entity: str, model: type[SyncMixin], changes: dict[str, Any]) -> dict[str, Any]:
-    values = {name: records.from_json_value(model, name, value) for name, value in changes.items()}
+def _validate_values(
+    entity: str, model: type[SyncMixin], changes: dict[str, Any]
+) -> dict[str, Any]:
+    values = {
+        name: records.from_json_value(model, name, value)
+        for name, value in changes.items()
+    }
     if entity == "tasks":
         if "title" in values:
             values["title"] = validators.title(values["title"])
@@ -128,7 +140,11 @@ def _apply_upsert(
         apply_values = {k: values[k] for k in merged.applied}
         records.modify(session, actor, obj, apply_values, operation_id=op.op_id)
     conflicts = []
-    for field_name, (base_value, server_value, client_value) in merged.conflicts.items():
+    for field_name, (
+        base_value,
+        server_value,
+        client_value,
+    ) in merged.conflicts.items():
         conflict = SyncConflict(
             op_id=op.op_id,
             device_id=device.id,
@@ -143,11 +159,17 @@ def _apply_upsert(
         conflicts.append(field_name)
     if conflicts:
         session.flush()
-        return {"status": RESULT_CONFLICT, "version": obj.version, "conflicts": conflicts}
+        return {
+            "status": RESULT_CONFLICT,
+            "version": obj.version,
+            "conflicts": conflicts,
+        }
     return {"status": RESULT_APPLIED, "version": obj.version}
 
 
-def _apply(session: Session, actor: Actor, device: Device, op: IncomingOperation) -> dict[str, Any]:
+def _apply(
+    session: Session, actor: Actor, device: Device, op: IncomingOperation
+) -> dict[str, Any]:
     if op.op_type == OP_UPSERT:
         return _apply_upsert(session, actor, device, op)
     model = records.model_for(op.entity)
@@ -161,7 +183,9 @@ def _apply(session: Session, actor: Actor, device: Device, op: IncomingOperation
     return {"status": RESULT_APPLIED, "version": obj.version}
 
 
-def push(session: Session, device: Device, user_id: str | None, raw_ops: list[Any]) -> list[dict[str, Any]]:
+def push(
+    session: Session, device: Device, user_id: str | None, raw_ops: list[Any]
+) -> list[dict[str, Any]]:
     if not isinstance(raw_ops, list) or len(raw_ops) > PUSH_MAX_OPERATIONS:
         raise ValidationError("Lote de operações inválido.")
     actor = Actor(user_id=user_id, device_id=device.id, origin=Origin.APK)
@@ -171,7 +195,9 @@ def push(session: Session, device: Device, user_id: str | None, raw_ops: list[An
         try:
             op = parse_operation(raw)
         except TaskOneError as exc:
-            results.append({"op_id": op_id, "status": RESULT_REJECTED, "error": str(exc)})
+            results.append(
+                {"op_id": op_id, "status": RESULT_REJECTED, "error": str(exc)}
+            )
             continue
         previous = session.get(SyncOperation, op.op_id)
         if previous is not None:
@@ -181,7 +207,11 @@ def push(session: Session, device: Device, user_id: str | None, raw_ops: list[An
             with session.begin_nested():
                 result = _apply(session, actor, device, op)
         except (TaskOneError, IntegrityError, ValueError) as exc:
-            message = str(exc) if isinstance(exc, TaskOneError) else "Violação de integridade."
+            message = (
+                str(exc)
+                if isinstance(exc, TaskOneError)
+                else "Violação de integridade."
+            )
             result = {"status": RESULT_REJECTED, "error": message}
         session.add(
             SyncOperation(
@@ -219,7 +249,10 @@ def pull(
     batch: list[tuple[int, str, dict[str, Any]]] = []
     for entity, model in SYNC_MODELS.items():
         rows = session.scalars(
-            select(model).where(model.sync_seq > since).order_by(model.sync_seq).limit(limit)
+            select(model)
+            .where(model.sync_seq > since)
+            .order_by(model.sync_seq)
+            .limit(limit)
         )
         batch.extend((row.sync_seq, entity, records.serialize(row)) for row in rows)
     batch.sort(key=lambda item: item[0])
@@ -248,7 +281,9 @@ def open_conflicts(session: Session) -> list[SyncConflict]:
     return list(session.scalars(query.order_by(SyncConflict.created_at)))
 
 
-def resolve_conflict(session: Session, actor: Actor, conflict_id: str, choice: str) -> None:
+def resolve_conflict(
+    session: Session, actor: Actor, conflict_id: str, choice: str
+) -> None:
     """``choice``: 'server' mantém o valor atual; 'client' aplica o recebido."""
     if choice not in ("server", "client"):
         raise ValidationError("Escolha inválida.")
@@ -260,7 +295,11 @@ def resolve_conflict(session: Session, actor: Actor, conflict_id: str, choice: s
     if obj is not None and choice == "client":
         value = records.from_json_value(model, conflict.field, conflict.client_value)
         records.modify(
-            session, actor, obj, {conflict.field: value}, operation=Operation.CONFLICT_RESOLVE
+            session,
+            actor,
+            obj,
+            {conflict.field: value},
+            operation=Operation.CONFLICT_RESOLVE,
         )
     conflict.resolved_at = utcnow()
     conflict.resolution = choice
@@ -271,6 +310,10 @@ def resolve_conflict(session: Session, actor: Actor, conflict_id: str, choice: s
         Operation.CONFLICT_RESOLVE,
         conflict.record_id,
         before={"field": conflict.field, "server": conflict.server_value},
-        after={"field": conflict.field, "client": conflict.client_value, "choice": choice},
+        after={
+            "field": conflict.field,
+            "client": conflict.client_value,
+            "choice": choice,
+        },
         summary=f"Conflito em '{conflict.field}' resolvido ({choice})",
     )

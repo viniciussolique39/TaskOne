@@ -40,7 +40,9 @@ def name(value: str | None) -> str:
 def long_text(value: str | None) -> str | None:
     text = (value or "").strip()
     if len(text) > DESCRIPTION_MAX_LENGTH:
-        raise ValidationError(f"O texto deve ter até {DESCRIPTION_MAX_LENGTH} caracteres.")
+        raise ValidationError(
+            f"O texto deve ter até {DESCRIPTION_MAX_LENGTH} caracteres."
+        )
     return text or None
 
 

@@ -15,8 +15,14 @@ extend-exclude = ["server/migrations/versions"]
 select = ["E", "F", "W", "I", "B", "UP", "S", "N", "SIM"]
 ignore = ["S101", "S104", "B008"]
 
+[tool.ruff.lint.pycodestyle]
+# O formatador usa 88 colunas; textos longos de interface podem chegar a 110.
+max-line-length = 110
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "E501"]
+# Aninhamento de contextos espelha a hierarquia visual dos componentes.
+"server/web/**" = ["SIM117"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

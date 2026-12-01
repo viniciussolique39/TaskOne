@@ -23,12 +23,16 @@ def test_create_query_update(actor):
     with session_scope() as session:
         tasks, total = task_service.query_tasks(session, TaskFilter(view="today"))
         assert total == 1 and tasks[0].id == task_id
-        task_service.update_task(session, actor, task_id, {"title": "Pagar contas de luz"})
+        task_service.update_task(
+            session, actor, task_id, {"title": "Pagar contas de luz"}
+        )
     with session_scope() as session:
         task = session.get(Task, task_id)
         assert task.title == "Pagar contas de luz"
         assert task.version == 2
-        events = session.scalars(select(AuditEvent).where(AuditEvent.record_id == task_id)).all()
+        events = session.scalars(
+            select(AuditEvent).where(AuditEvent.record_id == task_id)
+        ).all()
         assert [e.operation for e in events] == ["create", "update"]
         assert events[1].changed_fields == ["title"]
         assert events[1].before["title"] == "Pagar contas"
@@ -38,10 +42,19 @@ def test_repeated_submission_does_not_duplicate(actor):
     record_id = str(uuid.uuid4())
     with session_scope() as session:
         for _ in range(10):
-            task_service.create_task(session, actor, {"title": "Única"}, record_id=record_id)
+            task_service.create_task(
+                session, actor, {"title": "Única"}, record_id=record_id
+            )
     with session_scope() as session:
         assert session.scalar(select(func.count(Task.id))) == 1
-        assert session.scalar(select(func.count(AuditEvent.id)).where(AuditEvent.record_id == record_id)) == 1
+        assert (
+            session.scalar(
+                select(func.count(AuditEvent.id)).where(
+                    AuditEvent.record_id == record_id
+                )
+            )
+            == 1
+        )
 
 
 def test_complete_reopen_archive(actor):
@@ -134,7 +147,10 @@ def test_recurrence_generation_is_idempotent(actor):
     task_id = _create(actor, title="Academia", due_date=today.isoformat())
     with session_scope() as session:
         recurrence_service.set_recurrence(
-            session, actor, task_id, {"frequency": "daily", "interval": 1, "start_date": today.isoformat()}
+            session,
+            actor,
+            task_id,
+            {"frequency": "daily", "interval": 1, "start_date": today.isoformat()},
         )
     with session_scope() as session:
         first = session.scalar(select(func.count(Task.id)))
@@ -149,7 +165,10 @@ def test_deleted_occurrence_is_not_recreated(actor):
     task_id = _create(actor, title="Ler", due_date=today.isoformat())
     with session_scope() as session:
         rule = recurrence_service.set_recurrence(
-            session, actor, task_id, {"frequency": "weekly", "start_date": today.isoformat()}
+            session,
+            actor,
+            task_id,
+            {"frequency": "weekly", "start_date": today.isoformat()},
         )
         from shared.business_rules.recurrence import occurrence_id
 

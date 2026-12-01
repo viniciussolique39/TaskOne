@@ -12,7 +12,11 @@ from server.core.exceptions import ValidationError
 from server.models import RecurrenceRule, Task
 from server.services import records, task_service, validators
 from server.services.context import Actor
-from shared.business_rules.recurrence import RecurrenceSpec, occurrence_id, occurrences_between
+from shared.business_rules.recurrence import (
+    RecurrenceSpec,
+    occurrence_id,
+    occurrences_between,
+)
 from shared.constants import Frequency, TaskStatus
 
 GENERATION_HORIZON_DAYS = 30
@@ -67,13 +71,17 @@ def rule_for_task(session: Session, task: Task) -> RecurrenceRule | None:
     return rule
 
 
-def set_recurrence(session: Session, actor: Actor, task_id: str, data: dict[str, Any]) -> RecurrenceRule:
+def set_recurrence(
+    session: Session, actor: Actor, task_id: str, data: dict[str, Any]
+) -> RecurrenceRule:
     """Cria ou atualiza a regra; a tarefa vira a primeira ocorrência."""
     task = records.get_or_404(session, Task, task_id)
     values = _clean(data)
     rule = rule_for_task(session, task)
     if rule is None:
-        rule = records.create(session, actor, RecurrenceRule, {"task_id": task.id, **values})
+        rule = records.create(
+            session, actor, RecurrenceRule, {"task_id": task.id, **values}
+        )
         records.modify(
             session,
             actor,
@@ -109,7 +117,9 @@ def generate_occurrences(
     reference = today or date.today()
     horizon = until or reference + timedelta(days=GENERATION_HORIZON_DAYS)
     created = 0
-    rules = session.scalars(select(RecurrenceRule).where(RecurrenceRule.deleted_at.is_(None)))
+    rules = session.scalars(
+        select(RecurrenceRule).where(RecurrenceRule.deleted_at.is_(None))
+    )
     for rule in list(rules):
         template = session.get(Task, rule.task_id)
         if template is None or template.deleted_at is not None:
@@ -119,7 +129,9 @@ def generate_occurrences(
             if iso == template.occurrence_date:
                 continue
             exists = session.scalar(
-                select(Task.id).where(Task.recurrence_rule_id == rule.id, Task.occurrence_date == iso)
+                select(Task.id).where(
+                    Task.recurrence_rule_id == rule.id, Task.occurrence_date == iso
+                )
             )
             if exists or session.get(Task, occurrence_id(rule.id, day)):
                 continue
@@ -144,6 +156,8 @@ def generate_occurrences(
             )
             tag_ids = task_service.active_tag_ids(session, template.id)
             if tag_ids:
-                task_service.set_task_tags(session, actor, occurrence_id(rule.id, day), tag_ids)
+                task_service.set_task_tags(
+                    session, actor, occurrence_id(rule.id, day), tag_ids
+                )
             created += 1
     return created

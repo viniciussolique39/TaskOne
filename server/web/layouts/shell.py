@@ -82,7 +82,9 @@ def _counts() -> dict[str, int]:
         }
 
 
-def _nav_item(key: str, label: str, icon: str, active: str, count: int | None = None) -> None:
+def _nav_item(
+    key: str, label: str, icon: str, active: str, count: int | None = None
+) -> None:
     classes = "t1-nav-item" + (" active" if key == active else "")
     with ui.link(target=ROUTES[key]).classes(classes):
         ui.icon(icon)
@@ -93,7 +95,10 @@ def _nav_item(key: str, label: str, icon: str, active: str, count: int | None = 
 
 def _projects() -> list[tuple[str, str, str]]:
     with session_scope() as session:
-        return [(p.id, p.name, p.color) for p in catalog_service.list_items(session, Project)]
+        return [
+            (p.id, p.name, p.color)
+            for p in catalog_service.list_items(session, Project)
+        ]
 
 
 def _drawer(user: CurrentUser, active: str) -> ui.left_drawer:
@@ -118,7 +123,9 @@ def _drawer(user: CurrentUser, active: str) -> ui.left_drawer:
                 with ui.link(target=f"/tarefas?lista={project_id}").classes(
                     "t1-nav-item" + (" active" if is_active else "")
                 ):
-                    ui.element("span").classes("t1-nav-dot").style(f"background:{color}")
+                    ui.element("span").classes("t1-nav-dot").style(
+                        f"background:{color}"
+                    )
                     ui.label(name).classes("truncate")
         ui.element("div").classes("h-4")
         _nav_item("settings", "Ajustes", "tune", active)
@@ -166,7 +173,9 @@ def shell(
             kit.search_input("Pesquisar tarefas", on_enter=search).classes(
                 "w-[260px] t1-hide-mobile"
             )
-            kit.primary_button("Nova tarefa", new_task, icon="add").props("dense").classes("px-3")
+            kit.primary_button("Nova tarefa", new_task, icon="add").props(
+                "dense"
+            ).classes("px-3")
 
     def shortcut(event: Any) -> None:
         # Atalho "N" abre o cadastro (ignorado durante a digitação em campos).

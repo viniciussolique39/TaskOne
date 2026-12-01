@@ -62,7 +62,9 @@ def create_item(
             raise ValidationError("Tipo inválido.")
         values["description"] = validators.long_text(description)
         values["kind"] = kind
-    return records.create(session, actor, model, values, record_id=record_id, summary=clean_name)
+    return records.create(
+        session, actor, model, values, record_id=record_id, summary=clean_name
+    )
 
 
 def update_item(
@@ -86,12 +88,16 @@ def update_item(
     return records.modify(session, actor, obj, changes, summary=clean_name)
 
 
-def delete_item(session: Session, actor: Actor, model: CatalogModel, record_id: str) -> None:
+def delete_item(
+    session: Session, actor: Actor, model: CatalogModel, record_id: str
+) -> None:
     obj = records.get_or_404(session, model, record_id)
     records.soft_delete(session, actor, obj, summary=obj.name)
 
 
-def restore_item(session: Session, actor: Actor, model: CatalogModel, record_id: str) -> None:
+def restore_item(
+    session: Session, actor: Actor, model: CatalogModel, record_id: str
+) -> None:
     obj = records.get_or_404(session, model, record_id)
     _ensure_unique_name(session, model, obj.name, exclude_id=record_id)
     records.restore(session, actor, obj, summary=obj.name)

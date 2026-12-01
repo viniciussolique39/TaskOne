@@ -84,8 +84,8 @@ class Operation(StrEnum):
     LOGIN_FAILED = "login_failed"
     LOGOUT = "logout"
     SETUP = "setup"
-    PASSWORD_CHANGE = "password_change"
-    PASSWORD_RECOVERY = "password_recovery"
+    PASSWORD_CHANGE = "password_change"  # noqa: S105  # nosec B105
+    PASSWORD_RECOVERY = "password_recovery"  # noqa: S105  # nosec B105
     PAIRING = "pairing"
     DEVICE_REVOKE = "device_revoke"
     DEVICE_RENAME = "device_rename"

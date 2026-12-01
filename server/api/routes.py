@@ -15,7 +15,12 @@ from server.core.exceptions import AuthenticationError, TaskOneError
 from server.database.session import session_scope
 from server.services import auth_service, backup_service
 from server.synchronization import device_service, sync_service
-from shared.constants import APP_VERSION, MIN_COMPATIBLE_PROTOCOL, SYNC_PROTOCOL_VERSION, Operation
+from shared.constants import (
+    APP_VERSION,
+    MIN_COMPATIBLE_PROTOCOL,
+    SYNC_PROTOCOL_VERSION,
+    Operation,
+)
 from shared.protocol import crypto
 
 router = APIRouter(prefix="/api")
@@ -51,7 +56,9 @@ def pairing(envelope: dict[str, Any], request: Request) -> dict[str, str]:
 def _secure_call(request: Request, envelope: dict[str, Any], handler) -> dict[str, str]:  # noqa: ANN001
     path = request.url.path
     if backup_service.MAINTENANCE.is_set():
-        raise HTTPException(status_code=503, detail="Servidor em manutenção. Tente novamente.")
+        raise HTTPException(
+            status_code=503, detail="Servidor em manutenção. Tente novamente."
+        )
     try:
         with session_scope() as session:
             device, payload, secret = device_service.authenticate_request(
@@ -70,7 +77,9 @@ def _secure_call(request: Request, envelope: dict[str, Any], handler) -> dict[st
 def handshake(envelope: dict[str, Any], request: Request) -> dict[str, str]:
     def handler(session, device, payload):  # noqa: ANN001, ANN202
         protocol = int(payload.get("protocol", 0))
-        device.app_version = str(payload.get("app_version", device.app_version or ""))[:20]
+        device.app_version = str(payload.get("app_version", device.app_version or ""))[
+            :20
+        ]
         device.protocol_version = protocol
         user = auth_service.get_user(session)
         return {
@@ -100,7 +109,12 @@ def push(envelope: dict[str, Any], request: Request) -> dict[str, str]:
 @router.post("/sync/pull")
 def pull(envelope: dict[str, Any], request: Request) -> dict[str, str]:
     def handler(session, device, payload):  # noqa: ANN001, ANN202
-        return sync_service.pull(session, device, int(payload.get("since", 0)), int(payload.get("limit", 500)))
+        return sync_service.pull(
+            session,
+            device,
+            int(payload.get("since", 0)),
+            int(payload.get("limit", 500)),
+        )
 
     return _secure_call(request, envelope, handler)
 

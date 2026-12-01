@@ -84,23 +84,35 @@ def key_id(key: bytes) -> str:
 
 def _kek(recovery_key: str, salt: bytes) -> bytes:
     normalized = security.normalize_recovery_key(recovery_key).encode()
-    return hashlib.scrypt(normalized, salt=salt, n=2**15, r=8, p=1, maxmem=64 * 1024 * 1024, dklen=32)
+    return hashlib.scrypt(
+        normalized, salt=salt, n=2**15, r=8, p=1, maxmem=64 * 1024 * 1024, dklen=32
+    )
 
 
 def wrap_with_recovery_key(recovery_key: str) -> None:
     """Envelopa a chave de backup com a chave de recuperação vigente."""
     salt, nonce = os.urandom(16), os.urandom(12)
-    wrapped = AESGCM(_kek(recovery_key, salt)).encrypt(nonce, backup_key(), b"backup-key")
-    data = {"salt": crypto.b64e(salt), "nonce": crypto.b64e(nonce), "key": crypto.b64e(wrapped)}
+    wrapped = AESGCM(_kek(recovery_key, salt)).encrypt(
+        nonce, backup_key(), b"backup-key"
+    )
+    data = {
+        "salt": crypto.b64e(salt),
+        "nonce": crypto.b64e(nonce),
+        "key": crypto.b64e(wrapped),
+    }
     _wrapped_path().write_text(json.dumps(data), encoding="utf-8")
 
 
 def _unwrap(wrapped: dict[str, str], recovery_key: str) -> bytes:
     try:
         kek = _kek(recovery_key, crypto.b64d(wrapped["salt"]))
-        return AESGCM(kek).decrypt(crypto.b64d(wrapped["nonce"]), crypto.b64d(wrapped["key"]), b"backup-key")
+        return AESGCM(kek).decrypt(
+            crypto.b64d(wrapped["nonce"]), crypto.b64d(wrapped["key"]), b"backup-key"
+        )
     except Exception as exc:
-        raise ValidationError("Chave de recuperação incorreta para este backup.") from exc
+        raise ValidationError(
+            "Chave de recuperação incorreta para este backup."
+        ) from exc
 
 
 # --------------------------------------------------------------------------
@@ -131,7 +143,9 @@ def _inner_archive(db_file: Path) -> bytes:
     return buffer.getvalue()
 
 
-def create_backup(session: Session | None, kind: str, actor: Actor = SYSTEM_ACTOR) -> BackupInfo:
+def create_backup(
+    session: Session | None, kind: str, actor: Actor = SYSTEM_ACTOR
+) -> BackupInfo:
     """Gera backup consistente. ``kind``: manual, daily, pre_update, pre_uninstall, pre_restore."""
     settings = get_settings()
     settings.ensure_directories()
@@ -147,7 +161,11 @@ def create_backup(session: Session | None, kind: str, actor: Actor = SYSTEM_ACTO
         key = backup_key()
         nonce = os.urandom(12)
         payload = AESGCM(key).encrypt(nonce, inner, b"taskone-backup-v1")
-        wrapped = json.loads(_wrapped_path().read_text("utf-8")) if _wrapped_path().exists() else None
+        wrapped = (
+            json.loads(_wrapped_path().read_text("utf-8"))
+            if _wrapped_path().exists()
+            else None
+        )
         manifest = {
             "format": FORMAT_VERSION,
             "app_version": APP_VERSION,
@@ -175,7 +193,9 @@ def create_backup(session: Session | None, kind: str, actor: Actor = SYSTEM_ACTO
     return info
 
 
-def _register(session: Session, info: BackupInfo, kind: str, revision: str | None, actor: Actor) -> None:
+def _register(
+    session: Session, info: BackupInfo, kind: str, revision: str | None, actor: Actor
+) -> None:
     session.add(
         Backup(
             filename=info.filename,
@@ -188,8 +208,15 @@ def _register(session: Session, info: BackupInfo, kind: str, revision: str | Non
             verified_at=utcnow() if verify_file(info.path) else None,
         )
     )
-    audit.record_event(session, actor, "backups", Operation.BACKUP, None,
-                       after={"filename": info.filename, "kind": kind}, summary=f"Backup {kind} criado")
+    audit.record_event(
+        session,
+        actor,
+        "backups",
+        Operation.BACKUP,
+        None,
+        after={"filename": info.filename, "kind": kind},
+        summary=f"Backup {kind} criado",
+    )
 
 
 # --------------------------------------------------------------------------
@@ -215,10 +242,14 @@ def _read(path: Path, recovery_key: str | None = None) -> tuple[dict, bytes]:
     key = backup_key()
     if manifest.get("key_id") != key_id(key):
         if not recovery_key or not manifest.get("wrapped_key"):
-            raise ValidationError("Este backup foi criado em outra instalação. Informe a chave de recuperação.")
+            raise ValidationError(
+                "Este backup foi criado em outra instalação. Informe a chave de recuperação."
+            )
         key = _unwrap(manifest["wrapped_key"], recovery_key)
     try:
-        inner = AESGCM(key).decrypt(crypto.b64d(manifest["nonce"]), payload, b"taskone-backup-v1")
+        inner = AESGCM(key).decrypt(
+            crypto.b64d(manifest["nonce"]), payload, b"taskone-backup-v1"
+        )
     except Exception as exc:
         raise ValidationError("Não foi possível decifrar o backup.") from exc
     return manifest, inner
@@ -249,11 +280,15 @@ def _known_revisions() -> set[str]:
     return {rev.revision for rev in script.walk_revisions()}
 
 
-def restore_backup(path: Path, actor: Actor, recovery_key: str | None = None) -> BackupInfo:
+def restore_backup(
+    path: Path, actor: Actor, recovery_key: str | None = None
+) -> BackupInfo:
     """Restaura seguindo as etapas da seção 18 (validação → reconciliação)."""
     manifest, inner = _read(path, recovery_key)  # 1. valida
     if manifest.get("schema_revision") not in _known_revisions():  # 2. compatibilidade
-        raise ValidationError("Backup de uma versão mais nova do TaskOne. Atualize antes de restaurar.")
+        raise ValidationError(
+            "Backup de uma versão mais nova do TaskOne. Atualize antes de restaurar."
+        )
     settings = get_settings()
     extracted = settings.temporary_dir / f"restore-{new_uuid()}"
     extracted.mkdir(parents=True)
@@ -285,7 +320,11 @@ def restore_backup(path: Path, actor: Actor, recovery_key: str | None = None) ->
             finally:
                 source.close()
                 destination.close()
-            for file in (extracted / "attachments").glob("*") if (extracted / "attachments").exists() else []:
+            for file in (
+                (extracted / "attachments").glob("*")
+                if (extracted / "attachments").exists()
+                else []
+            ):
                 os.replace(file, settings.attachments_dir / file.name)
             db_session.reset_engine_cache()
         from server.database.bootstrap import initialize_database, integrity_check
@@ -295,10 +334,20 @@ def restore_backup(path: Path, actor: Actor, recovery_key: str | None = None) ->
             raise ValidationError("Falha na verificação pós-restauração.")
         with db_session.session_scope() as session:
             epoch = new_uuid()
-            _set_epoch(session, epoch)  # 8. força ressincronização completa dos aparelhos
+            _set_epoch(
+                session, epoch
+            )  # 8. força ressincronização completa dos aparelhos
             audit.record_event(  # 7. registra a operação
-                session, actor, "backups", Operation.BACKUP_RESTORE, None,
-                after={"restored_from": path.name, "safety_backup": safety.filename, "sync_epoch": epoch},
+                session,
+                actor,
+                "backups",
+                Operation.BACKUP_RESTORE,
+                None,
+                after={
+                    "restored_from": path.name,
+                    "safety_backup": safety.filename,
+                    "sync_epoch": epoch,
+                },
                 summary=f"Backup restaurado: {path.name}",
             )
     finally:
@@ -328,8 +377,16 @@ def sync_epoch(session: Session) -> str:
 
 
 def list_backups(session: Session) -> list[Backup]:
-    query = select(Backup).where(Backup.deleted_at.is_(None)).order_by(Backup.created_at.desc())
-    return [b for b in session.scalars(query) if (get_settings().backups_dir / b.filename).exists()]
+    query = (
+        select(Backup)
+        .where(Backup.deleted_at.is_(None))
+        .order_by(Backup.created_at.desc())
+    )
+    return [
+        b
+        for b in session.scalars(query)
+        if (get_settings().backups_dir / b.filename).exists()
+    ]
 
 
 def backup_path(filename: str) -> Path:
@@ -348,7 +405,7 @@ def apply_retention(session: Session, keep: int) -> int:
         .order_by(Backup.created_at.desc())
     )
     removed = 0
-    for backup in list(session.scalars(query))[max(keep, 1):]:
+    for backup in list(session.scalars(query))[max(keep, 1) :]:
         backup_path(backup.filename).unlink(missing_ok=True)
         backup.deleted_at = utcnow()
         removed += 1
@@ -361,5 +418,12 @@ def delete_backup(session: Session, actor: Actor, backup_id: str) -> None:
         return
     backup_path(backup.filename).unlink(missing_ok=True)
     backup.deleted_at = utcnow()
-    audit.record_event(session, actor, "backups", Operation.DELETE, backup.id,
-                       before={"filename": backup.filename}, summary="Backup removido")
+    audit.record_event(
+        session,
+        actor,
+        "backups",
+        Operation.DELETE,
+        backup.id,
+        before={"filename": backup.filename},
+        summary="Backup removido",
+    )

@@ -99,7 +99,9 @@ def find_similar_tasks(
     due_time: str | None = None,
     exclude_id: str | None = None,
 ) -> list[SimilarMatch]:
-    query = select(Task).where(Task.deleted_at.is_(None), Task.status.in_(OPEN_STATUSES))
+    query = select(Task).where(
+        Task.deleted_at.is_(None), Task.status.in_(OPEN_STATUSES)
+    )
     if exclude_id:
         query = query.where(Task.id != exclude_id)
     candidates = [
@@ -132,17 +134,23 @@ def create_task(
     values["status"] = TaskStatus.PENDING
     values["in_inbox"] = bool(data.get("in_inbox", _is_unorganized(values)))
     values["position"] = _next_position(session)
-    task = records.create(session, actor, Task, values, record_id=record_id, summary=values["title"])
+    task = records.create(
+        session, actor, Task, values, record_id=record_id, summary=values["title"]
+    )
     if tag_ids:
         set_task_tags(session, actor, task.id, tag_ids)
     return task
 
 
 def _next_position(session: Session) -> int:
-    return int(session.scalar(select(func.coalesce(func.max(Task.position), 0))) or 0) + 1
+    return (
+        int(session.scalar(select(func.coalesce(func.max(Task.position), 0))) or 0) + 1
+    )
 
 
-def update_task(session: Session, actor: Actor, task_id: str, data: dict[str, Any]) -> Task:
+def update_task(
+    session: Session, actor: Actor, task_id: str, data: dict[str, Any]
+) -> Task:
     task = records.get_or_404(session, Task, task_id)
     values = clean_task_values({k: v for k, v in data.items() if k in EDITABLE_FIELDS})
     merged_start = values.get("start_date", task.start_date)
@@ -203,7 +211,11 @@ def archive_task(session: Session, actor: Actor, task_id: str) -> Task:
 
 
 def move_task(
-    session: Session, actor: Actor, task_id: str, status: str, position: int | None = None
+    session: Session,
+    actor: Actor,
+    task_id: str,
+    status: str,
+    position: int | None = None,
 ) -> Task:
     """Movimentação no Kanban: altera o registro existente e gera histórico."""
     task = records.get_or_404(session, Task, task_id)
@@ -220,7 +232,9 @@ def move_task(
     )
 
 
-def reschedule_task(session: Session, actor: Actor, task_id: str, new_date: str | None) -> Task:
+def reschedule_task(
+    session: Session, actor: Actor, task_id: str, new_date: str | None
+) -> Task:
     return update_task(session, actor, task_id, {"due_date": new_date})
 
 
@@ -260,14 +274,18 @@ def _apply_filter(query: Select[Any], flt: TaskFilter) -> Select[Any]:
     elif view == "upcoming":
         limit = (flt.reference_day + timedelta(days=UPCOMING_DAYS)).isoformat()
         query = query.where(
-            Task.due_date > today, Task.due_date <= limit, Task.status.in_(OPEN_STATUSES)
+            Task.due_date > today,
+            Task.due_date <= limit,
+            Task.status.in_(OPEN_STATUSES),
         )
     elif view == "inbox":
         query = query.where(Task.in_inbox.is_(True), Task.status.in_(OPEN_STATUSES))
     elif view == "completed":
         query = query.where(Task.status == TaskStatus.DONE)
     elif view == "completed_today":
-        query = query.where(Task.status == TaskStatus.DONE, func.date(Task.completed_at) == today)
+        query = query.where(
+            Task.status == TaskStatus.DONE, func.date(Task.completed_at) == today
+        )
     elif view == "favorites":
         query = query.where(Task.is_favorite.is_(True), Task.status.in_(OPEN_STATUSES))
     elif view == "archived":
@@ -319,13 +337,21 @@ def _ordering(flt: TaskFilter) -> list[Any]:
         return [func.lower(Task.title)]
     if flt.sort == "completed":
         return [Task.completed_at.desc()]
-    return [Task.due_date.is_(None), Task.due_date, Task.due_time.is_(None), Task.due_time, priority_rank]
+    return [
+        Task.due_date.is_(None),
+        Task.due_date,
+        Task.due_time.is_(None),
+        Task.due_time,
+        priority_rank,
+    ]
 
 
 def query_tasks(session: Session, flt: TaskFilter) -> tuple[list[Task], int]:
     base = _apply_filter(select(Task), flt)
     total = session.scalar(_apply_filter(select(func.count(Task.id)), flt)) or 0
-    rows = session.scalars(base.order_by(*_ordering(flt)).limit(flt.limit).offset(flt.offset))
+    rows = session.scalars(
+        base.order_by(*_ordering(flt)).limit(flt.limit).offset(flt.offset)
+    )
     return list(rows), total
 
 
@@ -354,12 +380,18 @@ def trash(session: Session, model: Any = Task) -> list[Any]:
 
 
 def list_subtasks(session: Session, task_id: str) -> list[Subtask]:
-    query = select(Subtask).where(Subtask.task_id == task_id, Subtask.deleted_at.is_(None))
+    query = select(Subtask).where(
+        Subtask.task_id == task_id, Subtask.deleted_at.is_(None)
+    )
     return list(session.scalars(query.order_by(Subtask.position, Subtask.created_at)))
 
 
 def add_subtask(
-    session: Session, actor: Actor, task_id: str, title: str, record_id: str | None = None
+    session: Session,
+    actor: Actor,
+    task_id: str,
+    title: str,
+    record_id: str | None = None,
 ) -> Subtask:
     records.get_or_404(session, Task, task_id)
     position = len(list_subtasks(session, task_id)) + 1
@@ -374,7 +406,11 @@ def add_subtask(
 
 
 def update_subtask(
-    session: Session, actor: Actor, subtask_id: str, title: str | None = None, done: bool | None = None
+    session: Session,
+    actor: Actor,
+    subtask_id: str,
+    title: str | None = None,
+    done: bool | None = None,
 ) -> Subtask:
     subtask = records.get_or_404(session, Subtask, subtask_id)
     changes: dict[str, Any] = {}
@@ -396,7 +432,9 @@ def delete_subtask(session: Session, actor: Actor, subtask_id: str) -> None:
 
 
 def active_tag_ids(session: Session, task_id: str) -> list[str]:
-    query = select(TaskTag.tag_id).where(TaskTag.task_id == task_id, TaskTag.deleted_at.is_(None))
+    query = select(TaskTag.tag_id).where(
+        TaskTag.task_id == task_id, TaskTag.deleted_at.is_(None)
+    )
     return list(session.scalars(query))
 
 
@@ -418,7 +456,9 @@ def tags_for_tasks(session: Session, task_ids: list[str]) -> dict[str, list[Tag]
     return result
 
 
-def set_task_tags(session: Session, actor: Actor, task_id: str, tag_ids: list[str]) -> None:
+def set_task_tags(
+    session: Session, actor: Actor, task_id: str, tag_ids: list[str]
+) -> None:
     """Sincroniza o conjunto de etiquetas da tarefa sem duplicar vínculos."""
     wanted = set(tag_ids)
     existing = {

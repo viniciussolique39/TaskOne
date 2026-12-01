@@ -66,7 +66,9 @@ class AuthAttempt(Base):
     reason: Mapped[str | None] = mapped_column(String(60))
     origin: Mapped[str] = mapped_column(String(10), default="web")
     client_address: Mapped[str | None] = mapped_column(String(64))
-    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=utcnow, index=True
+    )
 
 
 class PairingCode(Base):
@@ -101,7 +103,9 @@ class AuditEvent(Base):
     user_id: Mapped[str | None] = mapped_column(String(36))
     device_id: Mapped[str | None] = mapped_column(String(36), index=True)
     origin: Mapped[str] = mapped_column(String(10), nullable=False)
-    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=utcnow, index=True
+    )
     before: Mapped[Any] = mapped_column(JSON, nullable=True)
     after: Mapped[Any] = mapped_column(JSON, nullable=True)
     changed_fields: Mapped[Any] = mapped_column(JSON, nullable=True)
@@ -171,7 +175,9 @@ class SyncNonce(Base):
 
     nonce: Mapped[str] = mapped_column(String(32), primary_key=True)
     device_id: Mapped[str] = mapped_column(String(36), nullable=False)
-    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        UTCDateTime, default=utcnow, index=True
+    )
 
 
 class Backup(Base):

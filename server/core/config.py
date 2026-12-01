@@ -52,7 +52,11 @@ def _default_data_dir() -> Path:
 @dataclass(frozen=True)
 class Settings:
     data_dir: Path = field(default_factory=_default_data_dir)
-    host: str = field(default_factory=lambda: os.environ.get("TASKONE_HOST", "0.0.0.0"))
+    # Escuta em todas as interfaces para permitir o acesso pela rede local;
+    # o firewall restringe a porta à rede privada (Instalar.bat).
+    host: str = field(
+        default_factory=lambda: os.environ.get("TASKONE_HOST", "0.0.0.0")  # nosec B104
+    )
     port: int = field(
         default_factory=lambda: int(os.environ.get("TASKONE_PORT", DEFAULT_PORT))
     )

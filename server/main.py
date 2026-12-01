@@ -50,11 +50,17 @@ def create_app() -> FastAPI:
     configure_logging()
     initialize_database()
     app = create_api_app()
+    # Sessões do navegador contêm tokens: ficam no diretório protegido de dados,
+    # nunca na pasta de trabalho (onde poderiam ir parar no versionamento).
+    nicegui_app.storage.path = settings.security_dir / "web-sessions"
     nicegui_app.add_static_files("/assets", ASSETS_DIR)
     ui.add_css(STYLES.read_text(encoding="utf-8"), shared=True)
     ui.add_head_html('<meta name="color-scheme" content="light dark">', shared=True)
     _register_pages()
-    from server.notifications.scheduler import start_background_jobs, stop_background_jobs
+    from server.notifications.scheduler import (
+        start_background_jobs,
+        stop_background_jobs,
+    )
     from server.synchronization import discovery
 
     nicegui_app.on_startup(start_background_jobs)

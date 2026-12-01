@@ -55,7 +55,9 @@ class SyncMixin:
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
     version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
-    sync_seq: Mapped[int] = mapped_column(Integer, nullable=False, default=0, index=True)
+    sync_seq: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, index=True
+    )
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)

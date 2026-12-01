@@ -8,21 +8,38 @@ from typing import Any
 from nicegui import ui
 
 
-def primary_button(text: str, on_click: Callable[..., Any] | None = None, icon: str | None = None) -> ui.button:
-    button = ui.button(text, on_click=on_click, icon=icon).props("unelevated no-caps")
-    return button.classes("t1-btn-primary")
+def primary_button(
+    text: str, on_click: Callable[..., Any] | None = None, icon: str | None = None
+) -> ui.button:
+    button = ui.button(text, on_click=on_click, icon=icon, color=None)
+    return button.props("unelevated no-caps").classes("t1-btn-primary")
 
 
-def ghost_button(text: str, on_click: Callable[..., Any] | None = None, icon: str | None = None) -> ui.button:
-    return ui.button(text, on_click=on_click, icon=icon).props("flat no-caps").classes("t1-btn-ghost")
+def ghost_button(
+    text: str, on_click: Callable[..., Any] | None = None, icon: str | None = None
+) -> ui.button:
+    return (
+        ui.button(text, on_click=on_click, icon=icon, color=None)
+        .props("flat no-caps")
+        .classes("t1-btn-ghost")
+    )
 
 
-def soft_button(text: str, on_click: Callable[..., Any] | None = None, icon: str | None = None) -> ui.button:
-    return ui.button(text, on_click=on_click, icon=icon).props("unelevated no-caps").classes("t1-btn-soft")
+def soft_button(
+    text: str, on_click: Callable[..., Any] | None = None, icon: str | None = None
+) -> ui.button:
+    button = ui.button(text, on_click=on_click, icon=icon, color=None)
+    return button.props("unelevated no-caps").classes("t1-btn-soft")
 
 
-def icon_button(icon: str, on_click: Callable[..., Any] | None = None, tooltip: str | None = None) -> ui.button:
-    button = ui.button(icon=icon, on_click=on_click).props("flat round dense size=sm").classes("t1-icon-btn")
+def icon_button(
+    icon: str, on_click: Callable[..., Any] | None = None, tooltip: str | None = None
+) -> ui.button:
+    button = (
+        ui.button(icon=icon, on_click=on_click, color=None)
+        .props("flat round dense size=sm")
+        .classes("t1-icon-btn")
+    )
     if tooltip:
         button.tooltip(tooltip)
     return button
@@ -88,15 +105,19 @@ def progress(percent: float) -> None:
         ui.element("div").style(f"width: {clamped:.0f}%")
 
 
-async def confirm(title: str, message: str, confirm_text: str = "Confirmar", danger: bool = False) -> bool:
-    with ui.dialog() as dialog, ui.card().classes("t1-dialog sm"):
+async def confirm(
+    title: str, message: str, confirm_text: str = "Confirmar", danger: bool = False
+) -> bool:
+    with ui.dialog() as dialog, ui.card().classes("t1-dialog t1-dialog-sm"):
         with ui.element("div").classes("t1-dialog-head"):
             ui.label(title).classes("t1-title")
         with ui.element("div").classes("t1-dialog-body"):
             ui.label(message).classes("t1-subtitle")
         with ui.element("div").classes("t1-dialog-foot w-full"):
             ghost_button("Cancelar", lambda: dialog.submit(False))
-            button = ui.button(confirm_text, on_click=lambda: dialog.submit(True)).props("unelevated no-caps")
+            button = ui.button(
+                confirm_text, on_click=lambda: dialog.submit(True), color=None
+            ).props("unelevated no-caps")
             button.classes("t1-btn-danger" if danger else "t1-btn-primary")
     result = await dialog
     dialog.delete()

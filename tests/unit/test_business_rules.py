@@ -1,7 +1,11 @@
 from datetime import date
 
 from shared.business_rules.merge import merge_fields
-from shared.business_rules.recurrence import RecurrenceSpec, occurrence_id, occurrences_between
+from shared.business_rules.recurrence import (
+    RecurrenceSpec,
+    occurrence_id,
+    occurrences_between,
+)
 
 
 def test_merge_independent_fields():
@@ -12,7 +16,9 @@ def test_merge_independent_fields():
 
 
 def test_merge_conflict_preserves_server():
-    result = merge_fields({"title": "Servidor"}, {"title": "Base"}, {"title": "Celular"})
+    result = merge_fields(
+        {"title": "Servidor"}, {"title": "Base"}, {"title": "Celular"}
+    )
     assert result.conflicts == {"title": ("Base", "Servidor", "Celular")}
     assert not result.applied
 
@@ -30,10 +36,20 @@ def test_occurrence_id_is_deterministic():
 def test_monthly_and_weekdays():
     spec = RecurrenceSpec("monthly", 1, date(2026, 1, 31))
     days = occurrences_between(spec, date(2026, 1, 1), date(2026, 4, 30))
-    assert days == [date(2026, 1, 31), date(2026, 2, 28), date(2026, 3, 31), date(2026, 4, 30)]
+    assert days == [
+        date(2026, 1, 31),
+        date(2026, 2, 28),
+        date(2026, 3, 31),
+        date(2026, 4, 30),
+    ]
     weekly = RecurrenceSpec("weekly", 1, date(2026, 12, 1), weekdays=(0, 2))
     days = occurrences_between(weekly, date(2026, 12, 1), date(2026, 12, 14))
-    assert days == [date(2026, 12, 2), date(2026, 12, 7), date(2026, 12, 9), date(2026, 12, 14)]
+    assert days == [
+        date(2026, 12, 2),
+        date(2026, 12, 7),
+        date(2026, 12, 9),
+        date(2026, 12, 14),
+    ]
 
 
 def test_count_limit():

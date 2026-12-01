@@ -25,7 +25,9 @@ class Summary:
     focus_sessions: int
 
 
-def summary(session: Session, start: date, end: date, today: date | None = None) -> Summary:
+def summary(
+    session: Session, start: date, end: date, today: date | None = None
+) -> Summary:
     """Indicadores do período (por data de criação/conclusão)."""
     reference = (today or date.today()).isoformat()
     active = Task.deleted_at.is_(None)
@@ -36,12 +38,17 @@ def summary(session: Session, start: date, end: date, today: date | None = None)
             select(func.count(Task.id)).where(
                 active,
                 Task.status == TaskStatus.DONE,
-                func.date(Task.completed_at).between(start.isoformat(), end.isoformat()),
+                func.date(Task.completed_at).between(
+                    start.isoformat(), end.isoformat()
+                ),
             )
         )
         or 0
     )
-    pending = session.scalar(select(func.count(Task.id)).where(active, Task.status.in_(OPEN))) or 0
+    pending = (
+        session.scalar(select(func.count(Task.id)).where(active, Task.status.in_(OPEN)))
+        or 0
+    )
     overdue = (
         session.scalar(
             select(func.count(Task.id)).where(
@@ -57,9 +64,13 @@ def summary(session: Session, start: date, end: date, today: date | None = None)
         func.date(FocusSession.started_at).between(start.isoformat(), end.isoformat()),
     )
     seconds = session.scalar(
-        select(func.coalesce(func.sum(FocusSession.elapsed_seconds), 0)).where(*focus_filter)
+        select(func.coalesce(func.sum(FocusSession.elapsed_seconds), 0)).where(
+            *focus_filter
+        )
     )
-    sessions_count = session.scalar(select(func.count(FocusSession.id)).where(*focus_filter))
+    sessions_count = session.scalar(
+        select(func.count(FocusSession.id)).where(*focus_filter)
+    )
     rate = (done / total * 100) if total else 0.0
     return Summary(
         total=total,
@@ -72,7 +83,9 @@ def summary(session: Session, start: date, end: date, today: date | None = None)
     )
 
 
-def completed_per_day(session: Session, start: date, end: date) -> list[tuple[str, int]]:
+def completed_per_day(
+    session: Session, start: date, end: date
+) -> list[tuple[str, int]]:
     day = func.date(Task.completed_at)
     rows = dict(
         session.execute(
@@ -94,7 +107,9 @@ def completed_per_day(session: Session, start: date, end: date) -> list[tuple[st
     return result
 
 
-def _grouped(session: Session, column, model, label_column) -> list[tuple[str, int, int]]:  # noqa: ANN001
+def _grouped(
+    session: Session, column, model, label_column
+) -> list[tuple[str, int, int]]:  # noqa: ANN001
     query = (
         select(
             func.coalesce(label_column, "Sem classificação"),
@@ -107,7 +122,10 @@ def _grouped(session: Session, column, model, label_column) -> list[tuple[str, i
         .group_by(label_column)
         .order_by(func.count(Task.id).desc())
     )
-    return [(str(name), int(total), int(done or 0)) for name, total, done in session.execute(query)]
+    return [
+        (str(name), int(total), int(done or 0))
+        for name, total, done in session.execute(query)
+    ]
 
 
 def by_category(session: Session) -> list[tuple[str, int, int]]:

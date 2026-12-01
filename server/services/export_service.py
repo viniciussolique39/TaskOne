@@ -59,7 +59,9 @@ def _rows(session: Session, flt: TaskFilter) -> list[dict[str, Any]]:
             "start_date": task.start_date or "",
             "due_date": task.due_date or "",
             "due_time": task.due_time or "",
-            "completed_at": task.completed_at.astimezone().strftime("%d/%m/%Y %H:%M") if task.completed_at else "",
+            "completed_at": task.completed_at.astimezone().strftime("%d/%m/%Y %H:%M")
+            if task.completed_at
+            else "",
             "description": task.description or "",
         }
         for task in tasks
@@ -68,8 +70,13 @@ def _rows(session: Session, flt: TaskFilter) -> list[dict[str, Any]]:
 
 def describe_filter(flt: TaskFilter) -> str:
     parts = [f"visão: {flt.view}"]
-    for label, value in (("pesquisa", flt.search), ("prioridade", flt.priority), ("status", flt.status),
-                         ("de", flt.date_from), ("até", flt.date_to)):
+    for label, value in (
+        ("pesquisa", flt.search),
+        ("prioridade", flt.priority),
+        ("status", flt.status),
+        ("de", flt.date_from),
+        ("até", flt.date_to),
+    ):
         if value:
             parts.append(f"{label}: {value}")
     return "; ".join(parts)
@@ -117,7 +124,11 @@ def to_xlsx(session: Session, flt: TaskFilter) -> ExportFile:
     sheet.title = "Tarefas"
     sheet.append([f"{APP_NAME} — Tarefas"])
     sheet["A1"].font = Font(size=14, bold=True)
-    sheet.append([f"Gerado em {datetime.now().strftime('%d/%m/%Y %H:%M')} · Filtros: {describe_filter(flt)}"])
+    sheet.append(
+        [
+            f"Gerado em {datetime.now().strftime('%d/%m/%Y %H:%M')} · Filtros: {describe_filter(flt)}"
+        ]
+    )
     sheet.append([])
     sheet.append([label for _, label in COLUMNS])
     header_fill = PatternFill("solid", fgColor="2563EB")
@@ -129,7 +140,9 @@ def to_xlsx(session: Session, flt: TaskFilter) -> ExportFile:
         sheet.append([_safe_cell(row[key]) for key, _ in COLUMNS])
     widths = (42, 14, 12, 22, 18, 22, 12, 12, 9, 18, 50, 38)
     for index, width in enumerate(widths, start=1):
-        sheet.column_dimensions[sheet.cell(row=4, column=index).column_letter].width = width
+        sheet.column_dimensions[
+            sheet.cell(row=4, column=index).column_letter
+        ].width = width
     sheet.freeze_panes = "A5"
     buffer = io.BytesIO()
     workbook.save(buffer)
@@ -140,46 +153,83 @@ def to_xlsx(session: Session, flt: TaskFilter) -> ExportFile:
     )
 
 
-def to_pdf(session: Session, flt: TaskFilter, title: str = "Relatório de tarefas") -> ExportFile:
+def to_pdf(
+    session: Session, flt: TaskFilter, title: str = "Relatório de tarefas"
+) -> ExportFile:
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
-    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from reportlab.platypus import (
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
 
     rows = _rows(session, flt)
     buffer = io.BytesIO()
     document = SimpleDocTemplate(
-        buffer, pagesize=landscape(A4), leftMargin=14 * mm, rightMargin=14 * mm,
-        topMargin=14 * mm, bottomMargin=14 * mm, title=f"{APP_NAME} — {title}", author=APP_NAME,
+        buffer,
+        pagesize=landscape(A4),
+        leftMargin=14 * mm,
+        rightMargin=14 * mm,
+        topMargin=14 * mm,
+        bottomMargin=14 * mm,
+        title=f"{APP_NAME} — {title}",
+        author=APP_NAME,
     )
     styles = getSampleStyleSheet()
     cell = ParagraphStyle("cell", parent=styles["BodyText"], fontSize=8.5, leading=11)
     primary = colors.HexColor("#2563EB")
     story = [
-        Paragraph(f"<font color='#2563EB'><b>{APP_NAME}</b></font> · {title}", styles["Title"]),
+        Paragraph(
+            f"<font color='#2563EB'><b>{APP_NAME}</b></font> · {title}", styles["Title"]
+        ),
         Paragraph(
             f"Gerado em {datetime.now().strftime('%d/%m/%Y %H:%M')} · Filtros: {describe_filter(flt)} · "
-            f"{len(rows)} tarefa(s)", styles["Normal"],
+            f"{len(rows)} tarefa(s)",
+            styles["Normal"],
         ),
         Spacer(1, 8 * mm),
     ]
-    keys = ("title", "status", "priority", "project", "category", "due_date", "completed_at")
+    keys = (
+        "title",
+        "status",
+        "priority",
+        "project",
+        "category",
+        "due_date",
+        "completed_at",
+    )
     header = [label for key, label in COLUMNS if key in keys]
     body = [[Paragraph(_escape(str(row[key])), cell) for key in keys] for row in rows]
-    table = Table([header, *body], repeatRows=1,
-                  colWidths=[95 * mm, 26 * mm, 22 * mm, 38 * mm, 30 * mm, 24 * mm, 30 * mm])
-    table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), primary),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, 0), 9),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F7F8FA")]),
-        ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.HexColor("#E4E4E7")),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
-    ]))
+    table = Table(
+        [header, *body],
+        repeatRows=1,
+        colWidths=[95 * mm, 26 * mm, 22 * mm, 38 * mm, 30 * mm, 24 * mm, 30 * mm],
+    )
+    table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), primary),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 9),
+                (
+                    "ROWBACKGROUNDS",
+                    (0, 1),
+                    (-1, -1),
+                    [colors.white, colors.HexColor("#F7F8FA")],
+                ),
+                ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.HexColor("#E4E4E7")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
     story.append(table)
 
     def footer(canvas: Any, doc: Any) -> None:
@@ -191,7 +241,9 @@ def to_pdf(session: Session, flt: TaskFilter, title: str = "Relatório de tarefa
         canvas.restoreState()
 
     document.build(story, onFirstPage=footer, onLaterPages=footer)
-    return ExportFile(f"TaskOne-relatorio-{_stamp()}.pdf", buffer.getvalue(), "application/pdf")
+    return ExportFile(
+        f"TaskOne-relatorio-{_stamp()}.pdf", buffer.getvalue(), "application/pdf"
+    )
 
 
 def _escape(text: str) -> str:
@@ -223,7 +275,15 @@ def to_ics(session: Session, flt: TaskFilter) -> ExportFile:
             event.add("dtstart", day)
         event.add("dtstamp", datetime.now().astimezone())
         calendar.add_component(event)
-    return ExportFile(f"TaskOne-calendario-{_stamp()}.ics", calendar.to_ical(), "text/calendar")
+    return ExportFile(
+        f"TaskOne-calendario-{_stamp()}.ics", calendar.to_ical(), "text/calendar"
+    )
 
 
-EXPORTERS = {"csv": to_csv, "json": to_json, "xlsx": to_xlsx, "pdf": to_pdf, "ics": to_ics}
+EXPORTERS = {
+    "csv": to_csv,
+    "json": to_json,
+    "xlsx": to_xlsx,
+    "pdf": to_pdf,
+    "ics": to_ics,
+}

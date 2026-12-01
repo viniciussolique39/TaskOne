@@ -31,7 +31,9 @@ def start_advertising(port: int) -> None:
         _zeroconf = Zeroconf()
         _zeroconf.register_service(info)
         logger.info("Servidor anunciado na rede local ({}:{})", address, port)
-    except Exception:  # A descoberta é opcional: o pareamento por QR/IP continua disponível.
+    except (
+        Exception
+    ):  # A descoberta é opcional: o pareamento por QR/IP continua disponível.
         logger.warning("Não foi possível anunciar o servidor via Zeroconf")
 
 

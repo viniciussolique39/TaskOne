@@ -44,11 +44,14 @@ def daily_backup() -> None:
     try:
         with session_scope() as session:
             config = settings_service.get(session, "backup")
-            if not config.get("daily", True) or datetime.now().hour < int(config.get("hour", 3)):
+            if not config.get("daily", True) or datetime.now().hour < int(
+                config.get("hour", 3)
+            ):
                 return
             today = date.today().isoformat()
             existing = [
-                b for b in session.scalars(select(Backup).where(Backup.kind == "daily"))
+                b
+                for b in session.scalars(select(Backup).where(Backup.kind == "daily"))
                 if b.created_at.astimezone().date().isoformat() == today
             ]
             if existing:
@@ -65,10 +68,24 @@ def start_background_jobs() -> None:
     if _scheduler is not None:
         return
     _scheduler = BackgroundScheduler(daemon=True)
-    _scheduler.add_job(generate_recurrences, "interval", minutes=RECURRENCE_INTERVAL_MINUTES,
-                       id="recurrence", next_run_time=_now(), max_instances=1, coalesce=True)
-    _scheduler.add_job(daily_backup, "interval", minutes=BACKUP_CHECK_INTERVAL_MINUTES,
-                       id="backup", next_run_time=_now(), max_instances=1, coalesce=True)
+    _scheduler.add_job(
+        generate_recurrences,
+        "interval",
+        minutes=RECURRENCE_INTERVAL_MINUTES,
+        id="recurrence",
+        next_run_time=_now(),
+        max_instances=1,
+        coalesce=True,
+    )
+    _scheduler.add_job(
+        daily_backup,
+        "interval",
+        minutes=BACKUP_CHECK_INTERVAL_MINUTES,
+        id="backup",
+        next_run_time=_now(),
+        max_instances=1,
+        coalesce=True,
+    )
     _scheduler.start()
 
 

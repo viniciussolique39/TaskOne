@@ -266,7 +266,7 @@ html, body {
   border: 1px solid var(--t1-border); box-shadow: var(--t1-shadow-lg) !important;
   width: 640px; max-width: 94vw; padding: 0 !important;
 }
-.t1-dialog.sm { width: 440px; }
+.t1-dialog.t1-dialog-sm { width: 440px; }
 .t1-dialog-head { padding: 20px 24px 6px; }
 .t1-dialog-body { padding: 12px 24px; max-height: 70vh; overflow-y: auto; }
 .t1-dialog-foot {

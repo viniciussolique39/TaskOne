@@ -10,7 +10,7 @@ from server.database.session import session_scope
 from server.services import auth_service, settings_service
 from server.services.context import Actor
 
-TOKEN_KEY = "taskone_token"
+TOKEN_KEY = "taskone_token"  # noqa: S105  # nosec B105 - nome da chave
 
 
 @dataclass(frozen=True)

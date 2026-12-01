@@ -36,13 +36,20 @@ def collect(session: Session) -> dict[str, Any]:
     settings = get_settings()
     process = psutil.Process(os.getpid())
     disk = shutil.disk_usage(settings.data_dir)
-    db_size = settings.database_path.stat().st_size if settings.database_path.exists() else 0
+    db_size = (
+        settings.database_path.stat().st_size if settings.database_path.exists() else 0
+    )
     devices = session.scalars(select(Device).where(Device.is_server.is_(False))).all()
     last_backup = session.scalar(
-        select(Backup).where(Backup.deleted_at.is_(None)).order_by(Backup.created_at.desc())
+        select(Backup)
+        .where(Backup.deleted_at.is_(None))
+        .order_by(Backup.created_at.desc())
     )
     failures = session.scalars(
-        select(AuditEvent).where(AuditEvent.result != "success").order_by(AuditEvent.created_at.desc()).limit(10)
+        select(AuditEvent)
+        .where(AuditEvent.result != "success")
+        .order_by(AuditEvent.created_at.desc())
+        .limit(10)
     ).all()
     # Reutiliza a conexão da sessão: uma segunda conexão aguardaria a trava.
     connection = session.connection()
@@ -68,16 +75,26 @@ def collect(session: Session) -> dict[str, Any]:
         "disk_total": disk.total,
         "devices_total": len(devices),
         "devices_active": sum(1 for d in devices if d.revoked_at is None),
-        "last_sync": max((d.last_sync_at for d in devices if d.last_sync_at), default=None),
-        "processed_operations": session.scalar(select(func.count(SyncOperation.op_id))) or 0,
+        "last_sync": max(
+            (d.last_sync_at for d in devices if d.last_sync_at), default=None
+        ),
+        "processed_operations": session.scalar(select(func.count(SyncOperation.op_id)))
+        or 0,
         "open_conflicts": session.scalar(
-            select(func.count(SyncConflict.id)).where(SyncConflict.resolved_at.is_(None))
-        ) or 0,
+            select(func.count(SyncConflict.id)).where(
+                SyncConflict.resolved_at.is_(None)
+            )
+        )
+        or 0,
         "last_backup": last_backup.created_at if last_backup else None,
         "last_backup_verified": bool(last_backup and last_backup.verified_at),
         "sync_epoch": backup_service.sync_epoch(session),
         "recent_failures": [
-            {"when": f.created_at.isoformat(), "entity": f.entity, "operation": f.operation}
+            {
+                "when": f.created_at.isoformat(),
+                "entity": f.entity,
+                "operation": f.operation,
+            }
             for f in failures
         ],
         "inconsistencies": _inconsistencies(connection),

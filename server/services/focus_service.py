@@ -30,7 +30,8 @@ def preferences(session: Session) -> dict[str, int]:
 
 def active_session(session: Session) -> FocusSession | None:
     query = select(FocusSession).where(
-        FocusSession.deleted_at.is_(None), FocusSession.status.in_(("running", "paused"))
+        FocusSession.deleted_at.is_(None),
+        FocusSession.status.in_(("running", "paused")),
     )
     return session.scalar(query.order_by(FocusSession.started_at.desc()))
 
@@ -44,7 +45,11 @@ def elapsed(focus: FocusSession) -> int:
 
 
 def start(
-    session: Session, actor: Actor, minutes: int, kind: str = "focus", task_id: str | None = None
+    session: Session,
+    actor: Actor,
+    minutes: int,
+    kind: str = "focus",
+    task_id: str | None = None,
 ) -> FocusSession:
     if active_session(session) is not None:
         raise ValidationError("Já existe uma sessão de foco em andamento.")
@@ -106,4 +111,6 @@ def finish(
 
 def history(session: Session, limit: int = 30) -> list[FocusSession]:
     query = select(FocusSession).where(FocusSession.deleted_at.is_(None))
-    return list(session.scalars(query.order_by(FocusSession.started_at.desc()).limit(limit)))
+    return list(
+        session.scalars(query.order_by(FocusSession.started_at.desc()).limit(limit))
+    )

@@ -18,8 +18,21 @@ from server.services.context import Actor
 
 ALLOWED_EXTENSIONS = frozenset(
     {
-        ".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".txt", ".md", ".csv",
-        ".docx", ".xlsx", ".pptx", ".odt", ".ods", ".zip",
+        ".pdf",
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".webp",
+        ".txt",
+        ".md",
+        ".csv",
+        ".docx",
+        ".xlsx",
+        ".pptx",
+        ".odt",
+        ".ods",
+        ".zip",
     }
 )
 MAX_FILENAME = 255
@@ -86,7 +99,9 @@ def read_attachment(session: Session, attachment_id: str) -> tuple[Attachment, b
     attachment = records.get_or_404(session, Attachment, attachment_id)
     data = storage_path(attachment.stored_name).read_bytes()
     if hashlib.sha256(data).hexdigest() != attachment.sha256:
-        raise ValidationError("O anexo está corrompido (falha na verificação de integridade).")
+        raise ValidationError(
+            "O anexo está corrompido (falha na verificação de integridade)."
+        )
     return attachment, data
 
 

@@ -196,7 +196,7 @@ def sync_key(device_secret: bytes) -> bytes:
 
 
 def _sync_aad(method: str, path: str, device_id: str, ts: int, nonce: str) -> bytes:
-    return f"{method.upper()}|{path}|{device_id}|{ts}|{nonce}".encode("utf-8")
+    return f"{method.upper()}|{path}|{device_id}|{ts}|{nonce}".encode()
 
 
 def seal_sync_request(
@@ -256,14 +256,14 @@ def open_sync_request(
 def seal_sync_response(
     device_secret: bytes, request_nonce: str, payload: dict[str, Any]
 ) -> dict[str, str]:
-    aad = f"resp|{request_nonce}".encode("utf-8")
+    aad = f"resp|{request_nonce}".encode()
     return _seal(sync_key(device_secret), payload, aad)
 
 
 def open_sync_response(
     device_secret: bytes, request_nonce: str, envelope: dict[str, str]
 ) -> dict[str, Any]:
-    aad = f"resp|{request_nonce}".encode("utf-8")
+    aad = f"resp|{request_nonce}".encode()
     return _open(sync_key(device_secret), envelope, aad)
 
 

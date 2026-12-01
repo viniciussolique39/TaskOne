@@ -64,7 +64,9 @@ def occurrences_between(spec: RecurrenceSpec, start: date, end: date) -> list[da
         produced = 0
         week = 0
         while len(results) < MAX_OCCURRENCES_PER_RUN:
-            current_week = week_start + relativedelta(weeks=week * max(spec.interval, 1))
+            current_week = week_start + relativedelta(
+                weeks=week * max(spec.interval, 1)
+            )
             if current_week > end or _past_end(spec, current_week):
                 break
             for weekday in sorted(set(spec.weekdays)):

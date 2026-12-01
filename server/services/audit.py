@@ -39,7 +39,9 @@ def sanitize(data: dict[str, Any] | None) -> dict[str, Any] | None:
     return {key: value for key, value in data.items() if key not in SENSITIVE_KEYS}
 
 
-def changed_fields(before: dict[str, Any] | None, after: dict[str, Any] | None) -> list[str]:
+def changed_fields(
+    before: dict[str, Any] | None, after: dict[str, Any] | None
+) -> list[str]:
     before = before or {}
     after = after or {}
     keys = set(before) | set(after)

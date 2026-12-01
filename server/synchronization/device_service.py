@@ -19,7 +19,13 @@ from server.models import Device, PairingCode, SyncCheckpoint, SyncNonce
 from server.models.base import utcnow
 from server.services import audit, auth_service
 from server.services.context import Actor
-from shared.constants import APP_VERSION, MIN_COMPATIBLE_PROTOCOL, SYNC_PROTOCOL_VERSION, Operation, Origin
+from shared.constants import (
+    APP_VERSION,
+    MIN_COMPATIBLE_PROTOCOL,
+    SYNC_PROTOCOL_VERSION,
+    Operation,
+    Origin,
+)
 from shared.protocol import crypto
 
 DEVICE_SECRET_BYTES = 32
@@ -46,7 +52,9 @@ def server_identity() -> dict[str, Any]:
     }
 
 
-def create_pairing_code(session: Session, actor: Actor, server_url: str) -> PairingOffer:
+def create_pairing_code(
+    session: Session, actor: Actor, server_url: str
+) -> PairingOffer:
     """Gera código temporário. O QR Code não contém senhas nem segredos permanentes."""
     now = utcnow()
     session.execute(delete(PairingCode).where(PairingCode.expires_at < now))
@@ -63,7 +71,14 @@ def create_pairing_code(session: Session, actor: Actor, server_url: str) -> Pair
         {"v": 1, "url": server_url, "code": code, "pk": identity["public_key"]},
         separators=(",", ":"),
     )
-    audit.record_event(session, actor, "devices", Operation.PAIRING, None, summary="Código de pareamento gerado")
+    audit.record_event(
+        session,
+        actor,
+        "devices",
+        Operation.PAIRING,
+        None,
+        summary="Código de pareamento gerado",
+    )
     return PairingOffer(code, expires.isoformat(), payload, identity["fingerprint"])
 
 
@@ -80,7 +95,9 @@ def _active_codes(session: Session) -> list[tuple[PairingCode, str]]:
     ]
 
 
-def pair_device(session: Session, envelope: dict[str, Any], client: str | None) -> dict[str, str]:
+def pair_device(
+    session: Session, envelope: dict[str, Any], client: str | None
+) -> dict[str, str]:
     """Conclui o pareamento e devolve resposta cifrada com o segredo do aparelho."""
     try:
         pairing = crypto.PairingServerSession(security.server_private_key(), envelope)
@@ -189,7 +206,13 @@ def rename_device(session: Session, actor: Actor, device_id: str, name: str) -> 
     before = {"name": device.name}
     device.name = clean
     audit.record_event(
-        session, actor, "devices", Operation.DEVICE_RENAME, device.id, before=before, after={"name": clean}
+        session,
+        actor,
+        "devices",
+        Operation.DEVICE_RENAME,
+        device.id,
+        before=before,
+        after={"name": clean},
     )
 
 
