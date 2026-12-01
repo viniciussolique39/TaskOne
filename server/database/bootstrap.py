@@ -1,0 +1,26 @@
+"""Inicialização do banco: diretórios, migrações e dados técnicos mínimos.
+
+Nenhum dado pessoal, tarefa fictícia ou credencial é criado (RN-006).
+"""
+
+from __future__ import annotations
+
+from sqlalchemy import text
+
+from server.core.config import get_settings
+from server.database.migrate import upgrade_database
+from server.database.session import get_engine, session_scope
+from server.services import auth_service
+
+
+def initialize_database() -> None:
+    get_settings().ensure_directories()
+    engine = get_engine()
+    upgrade_database(engine)
+    with session_scope() as session:
+        auth_service.server_device(session)
+
+
+def integrity_check() -> str:
+    with get_engine().connect() as connection:
+        return str(connection.execute(text("PRAGMA integrity_check")).scalar())
