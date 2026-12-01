@@ -362,4 +362,27 @@ html, body {
 .q-btn-toggle .q-btn { padding: 4px 14px; min-height: 32px; font-weight: 550; }
 .q-btn-toggle .q-btn:not(.bg-primary) { color: var(--t1-muted); background: var(--t1-surface); }
 .q-header { box-shadow: none !important; }
-body.body--dark .q-header { border-bottom-color: var(--t1-border) !important; }
+.q-header { border-bottom: 1px solid var(--t1-border) !important; }
+
+/* ---- Padronização de cores e barras de rolagem ---------------------------- */
+/* Controles nativos (barras de rolagem, calendário, relógio) seguem o tema.  */
+:root { color-scheme: light; }
+body.body--dark { color-scheme: dark; }
+
+/* Menu lateral com a mesma cor do fundo da página, separado por uma borda.   */
+.t1-drawer, .q-drawer:has(.t1-drawer) { background: var(--t1-bg) !important; }
+.t1-header { background: color-mix(in srgb, var(--t1-bg) 85%, transparent) !important; }
+
+/* Sem rolagem horizontal no menu; itens longos são abreviados com "…".       */
+.t1-drawer.q-drawer__content { overflow-x: hidden !important; overflow-y: auto !important; }
+.t1-nav-item { min-width: 0; white-space: nowrap; }
+.t1-nav-item > div:not(.t1-nav-count):not(.t1-nav-dot) { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* Barras de rolagem finas, discretas e nas cores do tema (Windows/Chrome/Edge). */
+* { scrollbar-width: thin; scrollbar-color: var(--t1-border-strong) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--t1-border-strong); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--t1-faint); background-clip: padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+html, body { overflow-x: hidden; }
