@@ -27,6 +27,12 @@ versionamento [SemVer](https://semver.org/lang/pt-BR/).
 - GitHub Actions: lint, testes (Linux e Windows), Bandit, pip-audit, Gitleaks,
   builds Windows/Android e publicação de release por tag.
 
+### Corrigido
+- Inicialização falhava com `table settings already exists` quando já havia em
+  `%ProgramData%\TaskOne` um banco de outra versão (protótipo anterior). O banco
+  incompatível agora é preservado intacto em `backups\legado` e um banco novo
+  é criado.
+
 ### Segurança
 - NiceGUI atualizado de 2.24.2 para 3.19.0 por vulnerabilidades apontadas pelo
   pip-audit (path traversal em uploads/mídia, XSS em `run_method`).

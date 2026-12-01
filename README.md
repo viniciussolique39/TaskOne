@@ -57,6 +57,18 @@ pip install -r requirements-dev.txt
 python -m server.main           # http://localhost:3000
 ```
 
+No Windows, se o PowerShell bloquear o `activate` ("execução de scripts foi
+desabilitada"), libere apenas para a janela atual:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.venv\Scripts\activate
+```
+
+Se `%ProgramData%\TaskOne` já tiver um banco de outra versão do TaskOne, ele é
+movido intacto para `%ProgramData%\TaskOne\backups\legado` e um banco novo é
+criado.
+
 Na primeira execução o portal abre a **configuração inicial** (nome, usuário e
 senha) e exibe a **chave de recuperação** — guarde-a.
 
