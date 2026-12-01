@@ -13,7 +13,7 @@ from loguru import logger
 
 from server.core.exceptions import AuthenticationError, TaskOneError
 from server.database.session import session_scope
-from server.services import auth_service
+from server.services import auth_service, backup_service
 from server.synchronization import device_service, sync_service
 from shared.constants import APP_VERSION, MIN_COMPATIBLE_PROTOCOL, SYNC_PROTOCOL_VERSION, Operation
 from shared.protocol import crypto
@@ -50,6 +50,8 @@ def pairing(envelope: dict[str, Any], request: Request) -> dict[str, str]:
 
 def _secure_call(request: Request, envelope: dict[str, Any], handler) -> dict[str, str]:  # noqa: ANN001
     path = request.url.path
+    if backup_service.MAINTENANCE.is_set():
+        raise HTTPException(status_code=503, detail="Servidor em manutenção. Tente novamente.")
     try:
         with session_scope() as session:
             device, payload, secret = device_service.authenticate_request(
@@ -76,6 +78,7 @@ def handshake(envelope: dict[str, Any], request: Request) -> dict[str, str]:
             "protocol": SYNC_PROTOCOL_VERSION,
             "server_version": APP_VERSION,
             "user": {"name": user.name, "username": user.username} if user else None,
+            "sync_epoch": backup_service.sync_epoch(session),
         }
 
     return _secure_call(request, envelope, handler)
@@ -115,3 +118,36 @@ def _log_sync(session, device, user, summary: str) -> None:  # noqa: ANN001
         summary=summary,
         sync_status="synced",
     )
+
+
+# --------------------------------------------------------------------------
+# Agente local de notificações (Windows)
+# --------------------------------------------------------------------------
+
+
+def _agent_token_valid(request: Request) -> bool:
+    from server.core import security
+    from server.core.config import get_settings
+
+    if request.client is None or request.client.host not in ("127.0.0.1", "::1"):
+        return False
+    path = get_settings().data_dir / "config" / "agent.token"
+    provided = request.headers.get("X-TaskOne-Agent", "")
+    if not path.exists() or not provided:
+        return False
+    return security.constant_time_equals(path.read_text("utf-8").strip(), provided)
+
+
+@router.post("/agent/due-reminders")
+def agent_due_reminders(request: Request) -> dict[str, Any]:
+    """Entrega lembretes vencidos ao agente local (somente localhost + token)."""
+    if not _agent_token_valid(request):
+        raise HTTPException(status_code=403, detail="Acesso negado.")
+    from server.services import reminder_service
+
+    with session_scope() as session:
+        due = reminder_service.due_reminders(session)
+        items = [{"id": r.id, "title": r.title, "task_id": r.task_id} for r in due]
+        for reminder in due:
+            reminder_service.mark_notified(session, reminder)
+    return {"reminders": items}

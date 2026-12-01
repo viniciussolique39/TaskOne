@@ -19,6 +19,16 @@ def initialize_database() -> None:
     upgrade_database(engine)
     with session_scope() as session:
         auth_service.server_device(session)
+    ensure_agent_token()
+
+
+def ensure_agent_token() -> None:
+    """Token local do agente de notificações (lido apenas em localhost)."""
+    import secrets
+
+    path = get_settings().data_dir / "config" / "agent.token"
+    if not path.exists():
+        path.write_text(secrets.token_urlsafe(32), encoding="utf-8")
 
 
 def integrity_check() -> str:

@@ -96,6 +96,9 @@ def setup_account(
     )
     session.add(user)
     session.flush()
+    from server.services import backup_service
+
+    backup_service.wrap_with_recovery_key(recovery_key)
     actor = web_actor(session, user.id)
     audit.record_event(
         session,
@@ -312,6 +315,9 @@ def recover_password(
     if problem:
         raise ValidationError(problem)
     new_key = security.new_recovery_key()
+    from server.services import backup_service
+
+    backup_service.wrap_with_recovery_key(new_key)
     user.password_hash = security.hash_password(new)
     user.recovery_hash = security.hash_password(security.normalize_recovery_key(new_key))
     user.password_changed_at = utcnow()
