@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import secrets
+import sys
 import threading
 from pathlib import Path
 
@@ -91,8 +92,33 @@ def create_app() -> FastAPI:
     return app
 
 
+PORT_IN_USE_MESSAGE = """
+A porta {port} já está em uso{owner}.
+O TaskOne não pode iniciar enquanto outro programa usar essa porta.
+
+Possíveis soluções:
+  1. Se uma versão anterior do TaskOne estiver instalada como serviço,
+     pare-a (PowerShell como administrador):  Stop-Service TaskOne
+  2. Descubra o processo:  netstat -ano | findstr :{port}
+     e encerre-o:            taskkill /PID <número> /F
+  3. Ou use outra porta nesta janela:  $env:TASKONE_PORT=3001
+"""
+
+
 def run() -> None:
+    from server.core.network import port_in_use, process_on_port
+
     settings = get_settings()
+    # Verifica antes de iniciar, para não deixar o banco e as rotinas ativos à toa.
+    if port_in_use(settings.port, settings.host):
+        owner = process_on_port(settings.port)
+        print(
+            PORT_IN_USE_MESSAGE.format(
+                port=settings.port, owner=f" por {owner}" if owner else ""
+            ),
+            file=sys.stderr,
+        )
+        sys.exit(1)
     uvicorn.run(
         create_app(),
         host=settings.host,

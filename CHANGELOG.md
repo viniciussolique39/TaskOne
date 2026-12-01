@@ -32,6 +32,9 @@ versionamento [SemVer](https://semver.org/lang/pt-BR/).
   `%ProgramData%\TaskOne` um banco de outra versão (protótipo anterior). O banco
   incompatível agora é preservado intacto em `backups\legado` e um banco novo
   é criado.
+- Porta 3000 ocupada gerava erro técnico do Uvicorn depois de iniciar o banco
+  e as rotinas. Agora a porta é verificada antes, e o servidor informa qual
+  processo a ocupa e como liberar (ou usar `TASKONE_PORT`).
 
 ### Segurança
 - NiceGUI atualizado de 2.24.2 para 3.19.0 por vulnerabilidades apontadas pelo

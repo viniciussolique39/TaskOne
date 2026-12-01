@@ -50,3 +50,16 @@ def test_own_database_is_kept_on_restart(tmp_path, monkeypatch):
     assert not (settings.backups_dir / "legado").exists()
     db_session.reset_engine_cache()
     config.get_settings.cache_clear()
+
+
+def test_port_in_use_detection():
+    import socket
+
+    from server.core.network import port_in_use
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as busy:
+        busy.bind(("127.0.0.1", 0))
+        busy.listen()
+        port = busy.getsockname()[1]
+        assert port_in_use(port, "127.0.0.1")
+    assert not port_in_use(port, "127.0.0.1")
