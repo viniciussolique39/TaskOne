@@ -75,6 +75,13 @@ def _card(title: str, subtitle: str | None = None) -> ui.element:
 # --------------------------------------------------------------------------
 
 
+def _user(session: Any, user_id: str) -> User:
+    account = session.get(User, user_id)
+    if account is None:
+        raise TaskOneError("Usuário não encontrado.")
+    return account
+
+
 def _profile(user: CurrentUser) -> None:
     with _card("Perfil", "Informações exibidas no portal e no aplicativo"):
         name = (
@@ -90,7 +97,7 @@ def _profile(user: CurrentUser) -> None:
             def action() -> None:
                 with session_scope() as session:
                     auth_service.update_profile(
-                        session, session.get(User, user.id), name.value
+                        session, _user(session, user.id), name.value
                     )
 
             kit.guard(action, "Perfil atualizado")
@@ -119,7 +126,7 @@ def _security(user: CurrentUser) -> None:
                 with session_scope() as session:
                     auth_service.change_password(
                         session,
-                        session.get(User, user.id),
+                        _user(session, user.id),
                         current.value,
                         new.value,
                         confirm.value,
@@ -582,7 +589,7 @@ def _backups(user: CurrentUser) -> None:
                 get_settings().temporary_dir
                 / f"upload-{new_uuid()}{backup_service.EXTENSION}"
             )
-            target.write_bytes(event.content.read())
+            target.write_bytes(await event.file.read())
             try:
                 await restore_from(target, key.value or None)
             finally:

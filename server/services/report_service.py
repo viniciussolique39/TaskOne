@@ -87,8 +87,8 @@ def completed_per_day(
     session: Session, start: date, end: date
 ) -> list[tuple[str, int]]:
     day = func.date(Task.completed_at)
-    rows = dict(
-        session.execute(
+    rows: dict[str, int] = dict(
+        session.execute(  # type: ignore[arg-type]
             select(day, func.count(Task.id))
             .where(
                 Task.deleted_at.is_(None),

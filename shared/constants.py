@@ -4,7 +4,7 @@ from enum import StrEnum
 
 APP_NAME = "TaskOne"
 APP_SLOGAN = "Simples por natureza. Inteligente por dentro."
-APP_VERSION = "0.4.0"
+APP_VERSION = "0.8.0"
 SYNC_PROTOCOL_VERSION = 1
 MIN_COMPATIBLE_PROTOCOL = 1
 DEFAULT_PORT = 3000

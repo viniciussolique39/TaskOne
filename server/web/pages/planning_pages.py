@@ -479,11 +479,10 @@ def focus_page() -> None:
         with session_scope() as session:
             active = focus_service.active_session(session)
             elapsed = focus_service.elapsed(active) if active else 0
-            linked = (
-                session.get(Task, active.task_id).title
-                if active and active.task_id
-                else None
+            linked_task = (
+                session.get(Task, active.task_id) if active and active.task_id else None
             )
+            linked = linked_task.title if linked_task else None
         planned = (active.planned_minutes if active else state["minutes"]) * 60
         remaining = max(planned - elapsed, 0)
         with ui.element("div").classes(

@@ -25,6 +25,7 @@ import zipfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from sqlalchemy import select
@@ -166,7 +167,7 @@ def create_backup(
             if _wrapped_path().exists()
             else None
         )
-        manifest = {
+        manifest: dict[str, Any] = {
             "format": FORMAT_VERSION,
             "app_version": APP_VERSION,
             "schema_revision": head_revision(),

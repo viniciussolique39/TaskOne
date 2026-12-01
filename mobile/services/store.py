@@ -454,7 +454,11 @@ class LocalStore:
 
     def pending_count(self) -> int:
         return int(
-            self.db.scalar("SELECT COUNT(*) FROM sync_outbox WHERE status = 'pending'")
+            str(
+                self.db.scalar(
+                    "SELECT COUNT(*) FROM sync_outbox WHERE status = 'pending'"
+                )
+            )
             or 0
         )
 

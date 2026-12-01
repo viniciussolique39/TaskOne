@@ -20,14 +20,13 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - run: pip install -r requirements-dev.txt
+      - run: pip install -r requirements-dev.txt flet==1.1.4
       - name: Formatação
         run: ruff format --check .
       - name: Lint
         run: ruff check .
       - name: Verificação de tipos
         run: mypy server shared mobile --ignore-missing-imports
-        continue-on-error: true
       - name: Análise de segurança (Bandit)
         run: bandit -q -r server shared mobile -c pyproject.toml
       - name: Auditoria de dependências

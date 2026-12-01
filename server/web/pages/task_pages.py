@@ -132,7 +132,7 @@ def _filter_bar(state: dict[str, Any], on_change: Any, extended: bool = False) -
 
 def _flt(state: dict[str, Any], **kwargs: Any) -> TaskFilter:
     keys = ("search", "project_id", "category_id", "tag_id", "priority", "status")
-    values = {k: state.get(k) for k in keys}
+    values: dict[str, Any] = {k: state.get(k) for k in keys}
     values.update(kwargs)
     return TaskFilter(**values)
 

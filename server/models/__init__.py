@@ -1,5 +1,7 @@
 """Modelos ORM do TaskOne."""
 
+from typing import Any
+
 from server.models.base import Base
 from server.models.entities import (
     Attachment,
@@ -29,7 +31,8 @@ from server.models.system import (
     WebSession,
 )
 
-SYNC_MODELS = {
+# Modelos sincronizáveis (todos herdam ``SyncMixin``).
+SYNC_MODELS: dict[str, Any] = {
     "projects": Project,
     "categories": Category,
     "tags": Tag,

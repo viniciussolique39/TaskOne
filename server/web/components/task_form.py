@@ -51,8 +51,8 @@ def open_task_dialog(
     editing = task_id is not None
     with session_scope() as session:
         projects, categories, tags = _options(session)
-        task = session.get(Task, task_id) if editing else None
-        tag_ids = task_service.active_tag_ids(session, task_id) if editing else []
+        task = session.get(Task, task_id) if task_id else None
+        tag_ids = task_service.active_tag_ids(session, task_id) if task_id else []
     if editing and task is None:
         kit.notify_error("Tarefa não encontrada.")
         return
@@ -242,8 +242,8 @@ def open_task_dialog(
     with foot:
         if editing:
             kit.ghost_button("Excluir", remove, icon="delete_outline").classes(
-                "text-red-600 mr-auto"
-            )
+                "mr-auto"
+            ).style("color: var(--t1-danger) !important")
         kit.ghost_button("Cancelar", dialog.close)
         save_button = kit.primary_button("Salvar", save)
     title.on("keydown.enter", save)
@@ -494,9 +494,9 @@ def _attachments_section(user: CurrentUser, task_id: str) -> None:
     items()
 
     async def upload(event: events.UploadEventArguments) -> None:
-        content = event.content.read()
+        content = await event.file.read()
         if kit.guard(
-            lambda: _store(user, task_id, event.name, content), "Anexo adicionado"
+            lambda: _store(user, task_id, event.file.name, content), "Anexo adicionado"
         ):
             items.refresh()
 

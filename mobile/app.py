@@ -380,11 +380,9 @@ class TaskOneApp:
             "sync": self.view_sync,
             "settings": self.view_settings,
         }
-        self.page.floating_action_button.visible = self.tab in (
-            "today",
-            "tasks",
-            "agenda",
-        )
+        fab = self.page.floating_action_button
+        if fab is not None:
+            fab.visible = self.tab in ("today", "tasks", "agenda")
         content = builders[self.tab]()
         self.page.controls.clear()
         self.page.add(

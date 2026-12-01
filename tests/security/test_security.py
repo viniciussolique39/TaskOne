@@ -91,3 +91,21 @@ def test_api_docs_not_exposed(data_dir):
     assert client.get("/docs").status_code == 404
     assert client.get("/openapi.json").status_code == 404
     logging.getLogger().info("ok")
+
+
+def test_no_sensitive_files_tracked():
+    """Garante que bancos, chaves e sessões locais nunca são versionados."""
+    import subprocess
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    tracked = subprocess.run(  # noqa: S603
+        ["git", "ls-files"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=True,  # noqa: S607
+    ).stdout.splitlines()
+    forbidden = (".db", ".key", ".pem", ".jks", ".keystore", ".t1bak", ".env")
+    assert not [f for f in tracked if f.endswith(forbidden)]
+    assert not [f for f in tracked if f.startswith((".nicegui/", "data/", "backups/"))]

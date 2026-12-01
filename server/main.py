@@ -2,18 +2,27 @@
 
 from __future__ import annotations
 
+import os
 import secrets
 import threading
 from pathlib import Path
 
-import uvicorn
-from fastapi import FastAPI
-from loguru import logger
-from nicegui import app as nicegui_app
-from nicegui import ui
-
-from server.app import create_api_app
 from server.core.config import get_settings
+
+# Sessões do navegador contêm tokens: ficam no diretório protegido de dados,
+# nunca na pasta de trabalho (onde poderiam ir parar no versionamento).
+# Precisa ser definido antes da importação do NiceGUI.
+os.environ.setdefault(
+    "NICEGUI_STORAGE_PATH", str(get_settings().security_dir / "web-sessions")
+)
+
+import uvicorn  # noqa: E402
+from fastapi import FastAPI  # noqa: E402
+from loguru import logger  # noqa: E402
+from nicegui import app as nicegui_app  # noqa: E402
+from nicegui import ui  # noqa: E402
+
+from server.app import create_api_app  # noqa: E402
 from server.core.logging import configure_logging
 from server.database.bootstrap import initialize_database
 from shared.constants import APP_NAME, APP_VERSION
@@ -50,9 +59,6 @@ def create_app() -> FastAPI:
     configure_logging()
     initialize_database()
     app = create_api_app()
-    # Sessões do navegador contêm tokens: ficam no diretório protegido de dados,
-    # nunca na pasta de trabalho (onde poderiam ir parar no versionamento).
-    nicegui_app.storage.path = settings.security_dir / "web-sessions"
     nicegui_app.add_static_files("/assets", ASSETS_DIR)
     ui.add_css(STYLES.read_text(encoding="utf-8"), shared=True)
     ui.add_head_html('<meta name="color-scheme" content="light dark">', shared=True)

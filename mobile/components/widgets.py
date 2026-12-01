@@ -61,8 +61,11 @@ def header(
     colors: dict[str, str],
     trailing: ft.Control | None = None,
 ) -> ft.Control:
+    title_controls: list[ft.Control] = [
+        ft.Text(title, size=28, weight=ft.FontWeight.W_700, color=colors["text"])
+    ]
     texts = ft.Column(
-        [ft.Text(title, size=28, weight=ft.FontWeight.W_700, color=colors["text"])]
+        title_controls
         + ([ft.Text(subtitle, size=14, color=colors["muted"])] if subtitle else []),
         spacing=2,
         expand=True,

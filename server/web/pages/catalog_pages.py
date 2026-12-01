@@ -87,7 +87,7 @@ def open_item_dialog(
         def action() -> None:
             with session_scope() as session:
                 extra = {}
-                if model is Project:
+                if description is not None and kind is not None:
                     extra = {"description": description.value, "kind": kind.value}
                 if item:
                     catalog_service.update_item(

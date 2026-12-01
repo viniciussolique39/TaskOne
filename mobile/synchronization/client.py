@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any, Protocol
+from typing import Any
 
 import httpx
 
@@ -30,10 +30,8 @@ class SyncError(Exception):
     pass
 
 
-class Transport(Protocol):
-    def get(self, url: str, **kwargs: Any) -> Any: ...
-
-    def post(self, url: str, **kwargs: Any) -> Any: ...
+# Cliente HTTP compatível com ``httpx.Client`` (injetável nos testes).
+Transport = Any
 
 
 @dataclass
